@@ -41,7 +41,58 @@ IS_WINDOWS = sys.platform.startswith("win")
 IS_MAC = sys.platform == "darwin"
 IS_LINUX = sys.platform.startswith("linux")
 
+# Base paths (resolved before .NET CLR initialization so Mark-of-the-Web can be stripped)
+if getattr(sys, "frozen", False):
+    EXE_DIR = os.path.dirname(sys.executable)
+    RESOURCE_DIR = getattr(sys, "_MEIPASS", EXE_DIR)
+else:
+    EXE_DIR = os.path.dirname(os.path.abspath(__file__))
+    RESOURCE_DIR = EXE_DIR
+
+
+def _strip_mark_of_the_web():
+    """Removes Windows Zone.Identifier alternate data streams from extracted release files.
+
+    When users extract a downloaded .zip via Windows Explorer, Windows stamps
+    Zone.Identifier onto all extracted binaries, causing .NET Framework (clr_loader)
+    to reject Python.Runtime.dll and WebView2 assemblies. Removing the stream
+    before initializing pythonnet prevents load failures cleanly.
+    """
+    if not IS_WINDOWS or not getattr(sys, "frozen", False):
+        return
+    try:
+        import ctypes
+        delete_file = ctypes.windll.kernel32.DeleteFileW
+        delete_file.argtypes = [ctypes.c_wchar_p]
+        delete_file.restype = ctypes.c_int
+
+        # Unblock root files next to executable
+        if os.path.isdir(EXE_DIR):
+            for fname in os.listdir(EXE_DIR):
+                fpath = os.path.join(EXE_DIR, fname)
+                if os.path.isfile(fpath):
+                    delete_file(fpath + ":Zone.Identifier")
+
+        # Unblock bundled runtime & assets directories (_internal, startpage)
+        dirs_to_unblock = [RESOURCE_DIR, os.path.join(EXE_DIR, "startpage")]
+        seen = set()
+        for root_dir in dirs_to_unblock:
+            if not root_dir or not os.path.isdir(root_dir):
+                continue
+            norm = os.path.normcase(os.path.abspath(root_dir))
+            if norm in seen:
+                continue
+            seen.add(norm)
+            for dirpath, _, filenames in os.walk(root_dir):
+                for fname in filenames:
+                    delete_file(os.path.join(dirpath, fname) + ":Zone.Identifier")
+    except Exception:
+        pass
+
+
 if IS_WINDOWS:
+    _strip_mark_of_the_web()
+
     # Initialize Windows Forms & Drawing through pythonnet / pywebview
     import clr
     clr.AddReference("System")
@@ -62,19 +113,11 @@ else:
 # Application Metadata & Watermark
 # -----------------------------------------------------------------------------
 APP_NAME = "Bypass Browser"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 APP_AUTHOR = "Chirag Chanchal"
 APP_EMAIL = "chiragchanchal2345@gmail.com"
 APP_LICENSE = "MIT License"
 APP_WATERMARK = f"{APP_NAME} v{APP_VERSION} | Created by {APP_AUTHOR}"
-
-# Base paths
-if getattr(sys, "frozen", False):
-    EXE_DIR = os.path.dirname(sys.executable)
-    RESOURCE_DIR = getattr(sys, "_MEIPASS", EXE_DIR)
-else:
-    EXE_DIR = os.path.dirname(os.path.abspath(__file__))
-    RESOURCE_DIR = EXE_DIR
 
 BASE_DIR = RESOURCE_DIR
 EXTENSIONS_DIR = os.path.join(EXE_DIR, "extensions")
@@ -1252,6 +1295,24 @@ def run_unix_browser():
 # -----------------------------------------------------------------------------
 def main():
     if IS_WINDOWS:
+        if not hasattr(wf, "Chromium"):
+            res = WinForms.MessageBox.Show(
+                "Microsoft Edge WebView2 Runtime (and .NET Framework 4.6.2+) is required to run Bypass Browser.\n\n"
+                "Would you like to open Microsoft's official WebView2 download page now?",
+                f"{APP_NAME} — Missing WebView2 Runtime",
+                WinForms.MessageBoxButtons.YesNo,
+                WinForms.MessageBoxIcon.Warning,
+            )
+            if res == WinForms.DialogResult.Yes:
+                try:
+                    subprocess.Popen(
+                        ["cmd", "/c", "start", "", "https://go.microsoft.com/fwlink/p/?LinkId=2124703"],
+                        creationflags=0x08000000,
+                    )
+                except Exception:
+                    pass
+            return
+
         def start_gui():
             WinForms.Application.EnableVisualStyles()
             WinForms.Application.SetCompatibleTextRenderingDefault(False)
