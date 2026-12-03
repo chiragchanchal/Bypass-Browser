@@ -4,7 +4,7 @@
   "app_name": "Bypass Browser",
   "author": "Chirag Chanchal",
   "release_date": "2026-12-03",
-  "release_notes": "Native Rust engine for Windows & macOS plus native Android app with automated GitHub self-updating.",
+  "release_notes": "Automated Rust desktop (Windows, macOS Universal, Linux) & Android release v2.0.0.",
   "download_url": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.0/BypassBrowser-Windows-x64.zip",
   "platforms": {
     "windows": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.0/BypassBrowser-Windows-x64.zip",
