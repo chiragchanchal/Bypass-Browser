@@ -381,6 +381,10 @@
       margin: 0 auto;
     }
 
+    .showcase-grid.is-android-first {
+      grid-template-columns: minmax(220px, 0.85fr) minmax(0, 2.35fr);
+    }
+
     .device-card {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
       border-radius: 16px;
@@ -713,10 +717,265 @@
       margin-top: 11px;
       font-size: 0.77rem;
       color: var(--text-dim);
-      min-height: 2.5em;
+      min-height: 3.4em;
       display: flex;
       align-items: flex-start;
       justify-content: center;
+    }
+
+    /* OS Detection Strip & Spotlight Setup Card */
+    .hero__os-detect {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px 10px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      background: rgba(13, 17, 27, 0.72);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 9999px;
+    }
+
+    .hero__os-detect strong {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .os-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .os-link-btn:hover,
+    .os-link-btn.is-active {
+      color: #ffffff;
+    }
+
+    .os-switcher {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 12px;
+      margin: 0 auto 28px;
+    }
+
+    .os-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .os-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .os-tab.is-active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #ffffff;
+    }
+
+    .os-tab--android.is-active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .download-tabs-wrap {
+      text-align: center;
+    }
+
+    .spotlight-card {
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.08) 0%, var(--bg-surface) 75%);
+      border: 1px solid rgba(59, 130, 246, 0.38);
+      border-radius: 18px;
+      padding: 36px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 36px rgba(59, 130, 246, 0.12);
+    }
+
+    .spotlight-card.is-android {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.09) 0%, var(--bg-surface) 75%);
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 36px rgba(16, 185, 129, 0.12);
+    }
+
+    .spotlight-card__left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 14px;
+    }
+
+    .spotlight-card__detected {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.38);
+    }
+
+    .spotlight-card.is-android .spotlight-card__detected {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .spotlight-card__head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .spotlight-card__icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .spotlight-card.is-android .spotlight-card__icon {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.32);
+      color: #34d399;
+    }
+
+    .spotlight-card__icon svg {
+      width: 30px;
+      height: 30px;
+      fill: currentColor;
+    }
+
+    .spotlight-card__title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .spotlight-card__spec {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .spotlight-card__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+      width: 100%;
+    }
+
+    .spotlight-card__meta {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    .spotlight-steps {
+      background: rgba(7, 9, 15, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      text-align: left;
+    }
+
+    .spotlight-steps__label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .spotlight-steps ol {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .spotlight-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .spotlight-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .spotlight-card.is-android .spotlight-step-num {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 820px) {
+      .spotlight-card {
+        grid-template-columns: 1fr;
+        padding: 26px 20px;
+        gap: 22px;
+      }
     }
 
     /* CLI Box */
@@ -958,31 +1217,32 @@
       <div class="hero__cta-group">
         <div class="hero__cta-buttons">
           <a class="btn btn--primary btn--lg" id="smartDownloadBtn" href="#download">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+            <svg id="smartBtnIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
             <span id="smartDownloadText">Download Bypass Browser</span>
           </a>
-          <a class="btn btn--emerald btn--lg" id="heroAndroidBtn" href="https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Android.apk">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67c-.19-.29-.54-.38-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C3.58 10.97 1.71 13.79 1.5 17.07h21c-.21-3.28-2.08-6.1-4.9-7.59zM8 14.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm8 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
-            <span id="heroAndroidText">Get Android APK</span>
+          <a class="btn btn--secondary btn--lg" href="#download" onclick="selectOsView('all')">
+            <span>All Platforms</span>
           </a>
           <a class="btn btn--secondary btn--lg" href="https://github.com/chiragchanchal/Bypass-Browser" target="_blank" rel="noopener">
             <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-            <span>Source Code</span>
+            <span>GitHub</span>
           </a>
         </div>
 
-        <div class="hero__os-pills">
-          <span>All Platforms:</span>
-          <a href="#download-windows">Windows</a> &middot;
-          <a href="#download-macos">macOS Universal</a> &middot;
-          <a href="#download-android">Android APK</a> &middot;
-          <a href="#download-linux">Linux</a>
+        <div class="hero__os-detect">
+          <span>Detected device: <strong id="detectedOsLabel">Windows</strong></span>
+          <span style="opacity: 0.35;">|</span>
+          <span>Switch:</span>
+          <button type="button" class="os-link-btn" data-os="win" onclick="selectOsView('win', true)">Windows</button> &middot;
+          <button type="button" class="os-link-btn" data-os="mac" onclick="selectOsView('mac', true)">macOS</button> &middot;
+          <button type="button" class="os-link-btn" data-os="android" onclick="selectOsView('android', true)">Android</button> &middot;
+          <button type="button" class="os-link-btn" data-os="linux" onclick="selectOsView('linux', true)">Linux</button>
         </div>
       </div>
 
       <!-- Dual Device Showcase -->
-      <div class="showcase-grid">
-        <div class="device-wrap">
+      <div class="showcase-grid" id="heroShowcase">
+        <div class="device-wrap" id="desktopPreviewWrap">
           <div class="device-card">
             <div class="device-card__inner">
               <img src="assets/screenshots/extension_mode.png" alt="Bypass Browser Desktop Edition showing Extension Mode and anti-fingerprinting sandbox" width="1226" height="812" loading="eager">
@@ -991,7 +1251,7 @@
           <span class="device-tag">Desktop Edition &middot; Native Rust (Windows / macOS / Linux)</span>
         </div>
 
-        <div class="device-wrap">
+        <div class="device-wrap" id="androidPreviewWrap">
           <div class="device-card device-card--android">
             <div class="device-card__inner">
               <img src="assets/screenshots/android_home.png" alt="Bypass Browser Android App Clean Slate screen with anti-fingerprinting status bar" width="1080" height="2400" loading="eager">
@@ -1120,13 +1380,52 @@
 
     <!-- Download Section -->
     <section class="section" id="download">
-      <div class="section__header">
+      <div class="section__header" style="margin-bottom: 28px;">
         <span class="section__badge">Get Bypass Browser</span>
-        <h2 class="section__title">Download for Desktop &amp; Android</h2>
-        <p class="section__desc">Compiled natively in Rust for desktop &amp; Kotlin for Android. Every release auto-updates directly from GitHub.</p>
+        <h2 class="section__title" id="downloadSectionTitle">Download for your device</h2>
+        <p class="section__desc" id="downloadSectionDesc">Automatically matched to your operating system with quick setup and built-in GitHub updates.</p>
       </div>
 
-      <div class="platforms-grid">
+      <!-- OS Switcher Strip -->
+      <div class="download-tabs-wrap">
+        <div class="os-switcher" role="tablist" aria-label="Choose Operating System">
+          <button type="button" class="os-tab" data-tab="win" onclick="selectOsView('win')">Windows</button>
+          <button type="button" class="os-tab" data-tab="mac" onclick="selectOsView('mac')">macOS</button>
+          <button type="button" class="os-tab os-tab--android" data-tab="android" onclick="selectOsView('android')">Android</button>
+          <button type="button" class="os-tab" data-tab="linux" onclick="selectOsView('linux')">Linux</button>
+          <button type="button" class="os-tab" data-tab="all" onclick="selectOsView('all')">View All</button>
+        </div>
+      </div>
+
+      <!-- Focused Detected Device Setup Card -->
+      <div class="spotlight-card" id="spotlightCard">
+        <div class="spotlight-card__left">
+          <span class="spotlight-card__detected" id="spotlightBadge">Detected for your device</span>
+          <div class="spotlight-card__head">
+            <div class="spotlight-card__icon" id="spotlightIcon"></div>
+            <div>
+              <h3 class="spotlight-card__title" id="spotlightTitle">Bypass Browser for Windows</h3>
+              <p class="spotlight-card__spec" id="spotlightSpec">Windows 10 &amp; 11 &middot; 64-bit Native Rust</p>
+            </div>
+          </div>
+          <div class="spotlight-card__actions">
+            <a class="btn btn--primary btn--lg" id="spotlightDownloadBtn" href="https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Windows-x64.zip">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+              <span id="spotlightBtnText">Download for Windows (.zip)</span>
+            </a>
+            <button type="button" class="btn btn--secondary btn--lg" onclick="selectOsView('all')">Other Devices</button>
+          </div>
+          <span class="spotlight-card__meta" id="spotlightMeta">Release v2.0.0 &middot; Open Source MIT</span>
+        </div>
+
+        <div class="spotlight-steps">
+          <div class="spotlight-steps__label" id="spotlightStepsTitle">Quick Setup Guide</div>
+          <ol id="spotlightStepsList"></ol>
+        </div>
+      </div>
+
+      <!-- Full 4-Platform Grid (shown when 'View All' is selected) -->
+      <div class="platforms-grid is-hidden" id="allPlatformsGrid">
         <!-- Windows Card -->
         <div class="platform-card" id="download-windows">
           <span class="platform-card__pill" id="winBadge">Desktop</span>
@@ -1264,50 +1563,211 @@
   </footer>
 
   <script>
-    // 1. Detect User OS for Smart Primary Download Button & Card Highlighting
-    const ua = navigator.userAgent || '';
-    const smartBtn = document.getElementById('smartDownloadBtn');
-    const smartText = document.getElementById('smartDownloadText');
+    const REPO = 'chiragchanchal/Bypass-Browser';
+    const BASE_DL = `https://github.com/${REPO}/releases/latest/download`;
 
-    let currentPlatform = 'win';
-    if (/Android/i.test(ua)) currentPlatform = 'android';
-    else if (/Mac/i.test(ua)) currentPlatform = 'mac';
-    else if (/Linux/i.test(ua)) currentPlatform = 'linux';
+    const ICONS = {
+      win: '<svg viewBox="0 0 24 24"><path d="M3 5.5 10.4 4.5v7H3zM11.4 4.36 21 3v8.5h-9.6zM3 12.5h7.4v7L3 18.5zM11.4 12.5H21V21l-9.6-1.36z"/></svg>',
+      mac: '<svg viewBox="0 0 24 24"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.65zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.09 1.75-.96 2.79 1.02.08 2.05-.51 2.68-1.27z"/></svg>',
+      android: '<svg viewBox="0 0 24 24"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67c-.19-.29-.54-.38-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C3.58 10.97 1.71 13.79 1.5 17.07h21c-.21-3.28-2.08-6.1-4.9-7.59zM8 14.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm8 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>',
+      linux: '<svg viewBox="0 0 24 24"><path d="M12 2C9.5 2 7.5 4 7.5 6.5c0 1.2.5 2.3 1.3 3.1-.2.8-.8 2.4-.8 4.4 0 2.2 1.3 4 3 4.8-.4.6-.7 1.3-.7 2.2 0 1.7 1.3 3 3 3s3-1.3 3-3c0-.9-.3-1.6-.7-2.2 1.7-.8 3-2.6 3-4.8 0-2-.6-3.6-.8-4.4.8-.8 1.3-1.9 1.3-3.1C19.5 4 17.5 2 15 2h-3zm-1 3.5c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm4 0c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1z"/></svg>'
+    };
+
+    const PLATFORMS = {
+      win: {
+        name: 'Windows',
+        shortLabel: 'Windows (x64)',
+        heroBtn: 'Download for Windows (x64)',
+        spotlightTitle: 'Bypass Browser for Windows',
+        specBase: 'Windows 10 & 11 · Native Rust (WebView2)',
+        dlBtn: 'Download for Windows (.zip)',
+        url: `${BASE_DL}/BypassBrowser-Windows-x64.zip`,
+        size: '',
+        stepsTitle: 'Windows Quick Setup',
+        steps: [
+          'Download & extract <code>BypassBrowser-Windows-x64.zip</code>.',
+          'Run <code>BypassBrowser.exe</code> (if SmartScreen shows on first launch, click <strong>More info &rarr; Run anyway</strong>).',
+          'Built-in Rust updater auto-installs new GitHub releases on restart or exit.'
+        ]
+      },
+      mac: {
+        name: 'macOS',
+        shortLabel: 'macOS (Universal)',
+        heroBtn: 'Download for macOS (Universal)',
+        spotlightTitle: 'Bypass Browser for macOS',
+        specBase: 'Apple Silicon & Intel · macOS 11+ Universal Rust',
+        dlBtn: 'Download for macOS (.zip)',
+        url: `${BASE_DL}/BypassBrowser-macOS-Universal.zip`,
+        size: '',
+        stepsTitle: 'macOS Quick Setup',
+        steps: [
+          'Download &amp; open <code>BypassBrowser-macOS-Universal.zip</code>.',
+          'Move <code>BypassBrowser.app</code> to <strong>Applications</strong> (right-click &rarr; Open once if Gatekeeper prompts).',
+          'New updates automatically download, replace the <code>.app</code> bundle cleanly, and relaunch.'
+        ]
+      },
+      android: {
+        name: 'Android',
+        shortLabel: 'Android (APK)',
+        heroBtn: 'Download for Android (.apk)',
+        spotlightTitle: 'Bypass Browser for Android',
+        specBase: 'Android 8.0+ · Signed Native APK',
+        dlBtn: 'Download APK for Android',
+        url: `${BASE_DL}/BypassBrowser-Android.apk`,
+        size: '',
+        stepsTitle: 'Android Quick Setup',
+        steps: [
+          'Tap <strong>Download APK for Android</strong> above and open <code>BypassBrowser-Android.apk</code>.',
+          'Allow <strong>Install unknown apps</strong> once when prompted by Android.',
+          'Every new GitHub release downloads in-app and prompts the 1-tap system updater automatically.'
+        ]
+      },
+      linux: {
+        name: 'Linux',
+        shortLabel: 'Linux (x86_64)',
+        heroBtn: 'Download for Linux (x86_64)',
+        spotlightTitle: 'Bypass Browser for Linux',
+        specBase: 'Ubuntu, Debian, Fedora, Arch · Native Rust (WebKitGTK)',
+        dlBtn: 'Download for Linux (.tar.gz)',
+        url: `${BASE_DL}/BypassBrowser-Linux-x86_64.tar.gz`,
+        size: '',
+        stepsTitle: 'Linux Quick Setup',
+        steps: [
+          'Extract: <code>tar -xzf BypassBrowser-Linux-x86_64.tar.gz</code>.',
+          'Launch <code>./BypassBrowser</code> (ensure <code>libwebkit2gtk-4.1</code> is installed).',
+          'Future releases download and stage automatically on exit or restart.'
+        ]
+      }
+    };
+
+    function detectOS() {
+      const params = new URLSearchParams(window.location.search);
+      const override = (params.get('os') || '').toLowerCase();
+      if (['win', 'windows'].includes(override)) return 'win';
+      if (['mac', 'macos', 'darwin'].includes(override)) return 'mac';
+      if (['android'].includes(override)) return 'android';
+      if (['linux'].includes(override)) return 'linux';
+
+      const chPlatform = ((navigator.userAgentData && navigator.userAgentData.platform) || '').toLowerCase();
+      const ua = (navigator.userAgent || '').toLowerCase();
+      const navPlat = (navigator.platform || '').toLowerCase();
+
+      // Check Android strictly before Linux (Android UAs contain 'linux')
+      if (chPlatform === 'android' || ua.includes('android')) return 'android';
+      if (chPlatform === 'windows' || ua.includes('windows') || navPlat.startsWith('win')) return 'win';
+      if (chPlatform === 'macos' || ua.includes('macintosh') || ua.includes('mac os x') || navPlat.startsWith('mac')) return 'mac';
+      if (chPlatform === 'linux' || ua.includes('linux') || navPlat.includes('linux')) return 'linux';
+      return 'win';
+    }
+
+    const detectedOS = detectOS();
+    let activeView = detectedOS;
+    let latestTagLabel = 'v2.0.0';
+
+    function renderHero(osKey) {
+      const cfg = PLATFORMS[osKey] || PLATFORMS.win;
+      const smartBtn = document.getElementById('smartDownloadBtn');
+      const smartText = document.getElementById('smartDownloadText');
+      const detectedLabel = document.getElementById('detectedOsLabel');
+
+      smartBtn.href = cfg.url;
+      smartBtn.className = `btn btn--lg ${osKey === 'android' ? 'btn--emerald' : 'btn--primary'}`;
+      smartText.innerText = cfg.size ? `${cfg.heroBtn} · ${cfg.size}` : cfg.heroBtn;
+      detectedLabel.innerText = cfg.shortLabel;
+
+      document.querySelectorAll('.os-link-btn').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.os === osKey);
+      });
+
+      // Keep Android preview crisp and first when on Android device
+      const desktopWrap = document.getElementById('desktopPreviewWrap');
+      const androidWrap = document.getElementById('androidPreviewWrap');
+      const showcase = document.getElementById('heroShowcase');
+      if (showcase && desktopWrap && androidWrap) {
+        showcase.classList.toggle('is-android-first', osKey === 'android');
+        if (osKey === 'android') {
+          showcase.insertBefore(androidWrap, desktopWrap);
+        } else {
+          showcase.insertBefore(desktopWrap, androidWrap);
+        }
+      }
+    }
+
+    function selectOsView(view, scrollToDownload) {
+      activeView = view;
+      document.querySelectorAll('.os-tab').forEach(t => {
+        t.classList.toggle('is-active', t.dataset.tab === view);
+      });
+
+      const spotlight = document.getElementById('spotlightCard');
+      const grid = document.getElementById('allPlatformsGrid');
+      const titleEl = document.getElementById('downloadSectionTitle');
+
+      if (view === 'all') {
+        spotlight.classList.add('is-hidden');
+        grid.classList.remove('is-hidden');
+        titleEl.innerText = 'Download for Desktop & Android';
+        return;
+      }
+
+      grid.classList.add('is-hidden');
+      spotlight.classList.remove('is-hidden');
+      spotlight.classList.toggle('is-android', view === 'android');
+
+      const cfg = PLATFORMS[view] || PLATFORMS.win;
+      titleEl.innerText = `Download for ${cfg.name}`;
+
+      document.getElementById('spotlightBadge').innerText =
+        view === detectedOS ? `Detected for your ${cfg.name} device` : `${cfg.name} Edition`;
+      document.getElementById('spotlightIcon').innerHTML = ICONS[view];
+      document.getElementById('spotlightTitle').innerText = cfg.spotlightTitle;
+      document.getElementById('spotlightSpec').innerText =
+        cfg.size ? `${cfg.specBase} · ${cfg.size}` : cfg.specBase;
+
+      const spBtn = document.getElementById('spotlightDownloadBtn');
+      spBtn.href = cfg.url;
+      spBtn.className = `btn btn--lg ${view === 'android' ? 'btn--emerald' : 'btn--primary'}`;
+      document.getElementById('spotlightBtnText').innerText =
+        cfg.size ? `${cfg.dlBtn} · ${cfg.size}` : cfg.dlBtn;
+      document.getElementById('spotlightMeta').innerText =
+        `Latest Release ${latestTagLabel} · Automatic GitHub Updates · MIT License`;
+
+      document.getElementById('spotlightStepsTitle').innerText = cfg.stepsTitle;
+      document.getElementById('spotlightStepsList').innerHTML = cfg.steps
+        .map((s, idx) => `<li><span class="spotlight-step-num">${idx + 1}</span><span>${s}</span></li>`)
+        .join('');
+
+      renderHero(view);
+
+      if (scrollToDownload) {
+        document.getElementById('download').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
 
     function markRecommended(cardId, badgeId) {
       const card = document.getElementById(cardId);
       const badge = document.getElementById(badgeId);
       if (card) card.classList.add('is-recommended');
-      if (badge) badge.innerText = 'Recommended';
+      if (badge) badge.innerText = 'Detected OS';
     }
 
-    if (currentPlatform === 'android') {
-      smartBtn.href = 'https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Android.apk';
-      smartText.innerText = 'Download for Android (.apk)';
-      markRecommended('download-android', 'androidBadge');
-    } else if (currentPlatform === 'win') {
-      smartBtn.href = 'https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Windows-x64.zip';
-      smartText.innerText = 'Download for Windows (x64)';
-      markRecommended('download-windows', 'winBadge');
-    } else if (currentPlatform === 'mac') {
-      smartBtn.href = 'https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-macOS-Universal.zip';
-      smartText.innerText = 'Download for macOS (Universal)';
-      markRecommended('download-macos', 'macBadge');
-    } else if (currentPlatform === 'linux') {
-      smartBtn.href = 'https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Linux-x86_64.tar.gz';
-      smartText.innerText = 'Download for Linux (x86_64)';
-      markRecommended('download-linux', 'linuxBadge');
-    }
+    if (detectedOS === 'android') markRecommended('download-android', 'androidBadge');
+    else if (detectedOS === 'win') markRecommended('download-windows', 'winBadge');
+    else if (detectedOS === 'mac') markRecommended('download-macos', 'macBadge');
+    else if (detectedOS === 'linux') markRecommended('download-linux', 'linuxBadge');
+
+    renderHero(detectedOS);
+    selectOsView(detectedOS, false);
 
     // 2. Dynamically Fetch Latest Release from GitHub API
     (function fetchLatestRelease() {
-      const repo = 'chiragchanchal/Bypass-Browser';
-      fetch(`https://api.github.com/repos/${repo}/releases/latest`)
+      fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
         .then(res => res.json())
         .then(data => {
           if (!data || !data.tag_name) return;
           const tagName = data.tag_name;
-          const releaseUrl = data.html_url || `https://github.com/${repo}/releases/latest`;
+          latestTagLabel = tagName;
+          const releaseUrl = data.html_url || `https://github.com/${REPO}/releases/latest`;
 
           const chipText = document.getElementById('heroChipText');
           const chipLink = document.getElementById('heroChipLink');
@@ -1327,52 +1787,32 @@
           }
 
           if (winAsset) {
-            const winBtn = document.getElementById('winDownloadBtn');
-            const winSpec = document.getElementById('winSpec');
-            if (winBtn) winBtn.href = winAsset.browser_download_url;
-            if (winSpec) winSpec.innerText = `Windows 10 & 11 · Native Rust · ${formatMB(winAsset.size)}`;
-            if (currentPlatform === 'win') {
-              smartBtn.href = winAsset.browser_download_url;
-              smartText.innerText = `Download for Windows (x64) · ${formatMB(winAsset.size)}`;
-            }
+            PLATFORMS.win.url = winAsset.browser_download_url;
+            PLATFORMS.win.size = formatMB(winAsset.size);
+            document.getElementById('winDownloadBtn').href = winAsset.browser_download_url;
+            document.getElementById('winSpec').innerText = `Windows 10 & 11 · Native Rust · ${PLATFORMS.win.size}`;
           }
-
           if (macAsset) {
-            const macBtn = document.getElementById('macDownloadBtn');
-            const macSpec = document.getElementById('macSpec');
-            if (macBtn) macBtn.href = macAsset.browser_download_url;
-            if (macSpec) macSpec.innerText = `Apple Silicon & Intel · macOS 11+ · ${formatMB(macAsset.size)}`;
-            if (currentPlatform === 'mac') {
-              smartBtn.href = macAsset.browser_download_url;
-              smartText.innerText = `Download for macOS (Universal) · ${formatMB(macAsset.size)}`;
-            }
+            PLATFORMS.mac.url = macAsset.browser_download_url;
+            PLATFORMS.mac.size = formatMB(macAsset.size);
+            document.getElementById('macDownloadBtn').href = macAsset.browser_download_url;
+            document.getElementById('macSpec').innerText = `Apple Silicon & Intel · macOS 11+ · ${PLATFORMS.mac.size}`;
           }
-
           if (androidAsset) {
-            const andBtn = document.getElementById('androidDownloadBtn');
-            const andSpec = document.getElementById('androidSpec');
-            const heroAnd = document.getElementById('heroAndroidBtn');
-            const heroAndTxt = document.getElementById('heroAndroidText');
-            if (andBtn) andBtn.href = androidAsset.browser_download_url;
-            if (andSpec) andSpec.innerText = `Android 8.0+ · APK · ${formatMB(androidAsset.size)}`;
-            if (heroAnd) heroAnd.href = androidAsset.browser_download_url;
-            if (heroAndTxt) heroAndTxt.innerText = `Get Android APK · ${formatMB(androidAsset.size)}`;
-            if (currentPlatform === 'android') {
-              smartBtn.href = androidAsset.browser_download_url;
-              smartText.innerText = `Download for Android (.apk) · ${formatMB(androidAsset.size)}`;
-            }
+            PLATFORMS.android.url = androidAsset.browser_download_url;
+            PLATFORMS.android.size = formatMB(androidAsset.size);
+            document.getElementById('androidDownloadBtn').href = androidAsset.browser_download_url;
+            document.getElementById('androidSpec').innerText = `Android 8.0+ · APK · ${PLATFORMS.android.size}`;
+          }
+          if (linuxAsset) {
+            PLATFORMS.linux.url = linuxAsset.browser_download_url;
+            PLATFORMS.linux.size = formatMB(linuxAsset.size);
+            document.getElementById('linuxDownloadBtn').href = linuxAsset.browser_download_url;
+            document.getElementById('linuxSpec').innerText = `Ubuntu, Debian, Fedora, Arch · ${PLATFORMS.linux.size}`;
           }
 
-          if (linuxAsset) {
-            const linuxBtn = document.getElementById('linuxDownloadBtn');
-            const linuxSpec = document.getElementById('linuxSpec');
-            if (linuxBtn) linuxBtn.href = linuxAsset.browser_download_url;
-            if (linuxSpec) linuxSpec.innerText = `Ubuntu, Debian, Fedora, Arch · ${formatMB(linuxAsset.size)}`;
-            if (currentPlatform === 'linux') {
-              smartBtn.href = linuxAsset.browser_download_url;
-              smartText.innerText = `Download for Linux (x86_64) · ${formatMB(linuxAsset.size)}`;
-            }
-          }
+          renderHero(activeView === 'all' ? detectedOS : activeView);
+          selectOsView(activeView, false);
         })
         .catch(() => {});
     })();

@@ -20,6 +20,7 @@ jobs:
     name: Determine Release Version
     runs-on: ubuntu-latest
     outputs:
+      should_release: ${{ steps.ver.outputs.should_release }}
       version: ${{ steps.ver.outputs.version }}
       tag: ${{ steps.ver.outputs.tag }}
       android_code: ${{ steps.ver.outputs.android_code }}
@@ -33,6 +34,16 @@ jobs:
         id: ver
         run: |
           set -euo pipefail
+          if [[ "${{ github.event_name }}" == "push" && "${{ github.ref }}" == "refs/heads/main" ]]; then
+            CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)
+            NON_DOC=$(echo "$CHANGED" | grep -vE '^(docs/|README\.md$|version\.json$)' || true)
+            if [[ -n "$CHANGED" && -z "$NON_DOC" ]]; then
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              echo "Docs/README only push detected — skipping binary rebuild."
+              exit 0
+            fi
+          fi
+          echo "should_release=true" >> "$GITHUB_OUTPUT"
           CARGO_VER=$(grep -m1 '^version =' Cargo.toml | sed -E 's/.*"([0-9]+\.[0-9]+\.[0-9]+)".*/\1/')
           MAJOR=$(echo "$CARGO_VER" | cut -d. -f1)
           MINOR=$(echo "$CARGO_VER" | cut -d. -f2)
@@ -67,6 +78,7 @@ jobs:
   build-windows:
     name: Build Windows x64 (Rust)
     needs: prepare-version
+    if: needs.prepare-version.outputs.should_release == 'true'
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -118,6 +130,7 @@ jobs:
   build-macos:
     name: Build macOS Universal (Rust)
     needs: prepare-version
+    if: needs.prepare-version.outputs.should_release == 'true'
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -219,6 +232,7 @@ jobs:
   build-linux:
     name: Build Linux x86_64 (Rust)
     needs: prepare-version
+    if: needs.prepare-version.outputs.should_release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -269,6 +283,7 @@ jobs:
   build-android:
     name: Build Android APK
     needs: prepare-version
+    if: needs.prepare-version.outputs.should_release == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -325,6 +340,7 @@ jobs:
   release:
     name: Publish Multi-Platform Release & Update Manifest
     needs: [prepare-version, build-windows, build-macos, build-linux, build-android]
+    if: needs.prepare-version.outputs.should_release == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
