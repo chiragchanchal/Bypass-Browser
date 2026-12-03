@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   prepare-version:
     name: Determine Release Version
@@ -216,14 +220,17 @@ jobs:
     name: Build Linux x86_64 (Rust)
     needs: prepare-version
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Install Linux WebKitGTK & GTK dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libgtk-3-dev librsvg2-dev libssl-dev
+          export DEBIAN_FRONTEND=noninteractive
+          sudo apt-get update -o Acquire::http::Timeout=20 -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends -o Acquire::http::Timeout=20 -o Acquire::Retries=3 \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libssl-dev pkg-config
 
       - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@stable
