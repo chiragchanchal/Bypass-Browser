@@ -1,3 +1,14 @@
+# Rust build artifacts
+target/
+
+# Android Gradle build & local SDK artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+
 # Python cache
 __pycache__/
 *.py[cod]

@@ -1,0 +1,52 @@
+[package]
+name = "bypass-browser"
+version = "2.0.0"
+edition = "2021"
+authors = ["Chirag Chanchal <chiragchanchal2345@gmail.com>"]
+description = "Bypass Browser — Anti-Fingerprinting Zero-Footprint Web Browser"
+license = "MIT"
+repository = "https://github.com/chiragchanchal/Bypass-Browser"
+build = "build.rs"
+
+[[bin]]
+name = "BypassBrowser"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+webview2-com = "0.39.1"
+windows-core = "0.62"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Networking_WinHttp",
+    "Win32_Security_Cryptography",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Controls",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(not(target_os = "windows"))'.dependencies]
+tao = "0.38"
+wry = "0.58"
+
+[target.'cfg(target_os = "windows")'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

@@ -3,45 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Bypass Browser — Anti-Fingerprint & Zero-Footprint Web Browser</title>
-  <meta name="description" content="Bypass Browser is a fast, minimalist, privacy-first desktop browser for Windows, macOS, and Linux. Zero disk persistence, randomized canvas & WebGL identities, and Chrome/Firefox Extension Mode in a lightweight 13 MB package.">
-  <meta name="keywords" content="Bypass Browser, anti-fingerprinting browser, private browser, zero footprint browser, incognito desktop browser, privacy browser, Chirag Chanchal, open source browser">
+  <title>Bypass Browser — Anti-Fingerprint &amp; Zero-Footprint Browser (Desktop &amp; Android)</title>
+  <meta name="description" content="Bypass Browser is a native Rust browser for Windows, macOS, and Linux plus a native Android app. Zero disk persistence, randomized canvas &amp; WebGL identities, Extension Mode, and automatic GitHub updates.">
+  <meta name="keywords" content="Bypass Browser, anti-fingerprinting browser, private browser, zero footprint browser, Android privacy browser, Rust web browser, Chirag Chanchal, open source">
   <link rel="canonical" href="https://chiragchanchal.github.io/Bypass-Browser/">
   <meta name="author" content="Chirag Chanchal">
-  <meta name="theme-color" content="#090a10">
+  <meta name="theme-color" content="#07090f">
   <meta name="color-scheme" content="dark">
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Bypass Browser">
-  <meta property="og:title" content="Bypass Browser — The zero-trace browser that resets every single time">
-  <meta property="og:description" content="Minimalist, anti-fingerprinting desktop browser for Windows, macOS, and Linux with ephemeral RAM-only sandboxing and Extension Mode.">
+  <meta property="og:title" content="Bypass Browser — Zero-Trace Privacy Browser for Desktop &amp; Android">
+  <meta property="og:description" content="Native Rust for Windows, macOS &amp; Linux plus Android APK. Ephemeral RAM isolation, hardware fingerprint randomization, and automatic updates.">
   <meta property="og:url" content="https://chiragchanchal.github.io/Bypass-Browser/">
   <meta property="og:image" content="https://chiragchanchal.github.io/Bypass-Browser/assets/screenshots/extension_mode.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Bypass Browser — Anti-Fingerprint Zero-Footprint Browser">
-  <meta name="twitter:description" content="Zero disk persistence, randomized canvas & WebGL identities, and Chrome/Firefox Extension Mode for Windows, macOS, and Linux.">
+  <meta name="twitter:title" content="Bypass Browser — Anti-Fingerprint &amp; Zero-Footprint Browser">
+  <meta name="twitter:description" content="Native Rust desktop (Windows, macOS Universal, Linux) &amp; Android app with ephemeral RAM sandboxing and Extension Mode.">
   <meta name="twitter:image" content="https://chiragchanchal.github.io/Bypass-Browser/assets/screenshots/extension_mode.png">
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230b0f19'/><path d='M32 8L52 16V30C52 43 43.5 53 32 57C20.5 53 12 43 12 30V16L32 8Z' fill='%23162447' stroke='%233b82f6' stroke-width='3'/><path d='M23 32L29.5 38.5L42 25' fill='none' stroke='%2310b981' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 
   <style>
     :root {
-      --bg: #08090d;
-      --bg-surface: #0e111a;
-      --bg-card: #131722;
-      --bg-card-hover: #1a2030;
+      --bg: #07090f;
+      --bg-surface: #0d111b;
+      --bg-card: #121725;
+      --bg-card-hover: #171e30;
       --border: rgba(255, 255, 255, 0.08);
-      --border-accent: rgba(59, 130, 246, 0.3);
+      --border-accent: rgba(59, 130, 246, 0.35);
+      --border-green: rgba(16, 185, 129, 0.35);
       --text: #f3f4f6;
       --text-muted: #94a3b8;
       --text-dim: #64748b;
       --accent: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.2);
-      --accent-green: #10b981;
-      --accent-green-glow: rgba(16, 185, 129, 0.2);
+      --accent-glow: rgba(59, 130, 246, 0.24);
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.22);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --max-width: 1180px;
+      --max-width: 1200px;
     }
 
     * {
@@ -61,29 +62,45 @@
     body {
       overflow-x: hidden;
       line-height: 1.6;
+      position: relative;
     }
 
-    /* Ambient Background Glow */
-    .bg-glow {
+    /* Subtle Tech Grid + Radial Glow */
+    .bg-grid {
       position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 1000px;
-      height: 600px;
-      background: radial-gradient(circle at 50% 20%, rgba(59, 130, 246, 0.15), rgba(16, 185, 129, 0.05), transparent 70%);
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 35%, transparent 100%);
       pointer-events: none;
       z-index: 0;
     }
 
-    /* Navigation Bar */
+    .bg-glow {
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1100px;
+      height: 680px;
+      background:
+        radial-gradient(circle at 38% 35%, rgba(59, 130, 246, 0.18), transparent 55%),
+        radial-gradient(circle at 65% 40%, rgba(16, 185, 129, 0.12), transparent 52%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Sticky Navbar */
     .nav {
       position: sticky;
       top: 0;
       z-index: 100;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(8, 9, 13, 0.75);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(7, 9, 15, 0.78);
       border-bottom: 1px solid var(--border);
       padding: 14px 24px;
     }
@@ -94,34 +111,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
     }
 
     .nav__brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       text-decoration: none;
-      color: var(--text);
+      color: #ffffff;
       font-weight: 700;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
 
     .nav__logo-badge {
-      width: 32px;
-      height: 32px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #162447, #0d1424);
+      border: 1px solid rgba(59, 130, 246, 0.4);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 16px var(--accent-glow);
+      box-shadow: 0 0 20px var(--accent-glow);
     }
 
     .nav__logo-badge svg {
-      width: 18px;
-      height: 18px;
-      fill: #ffffff;
+      width: 20px;
+      height: 20px;
     }
 
     .nav__links {
@@ -132,7 +151,7 @@
     .nav__links a {
       color: var(--text-muted);
       text-decoration: none;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 500;
       transition: color 0.15s ease;
     }
@@ -144,27 +163,26 @@
     .nav__actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    /* GitHub Star Pill */
     .gh-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 9999px;
       color: var(--text-muted);
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 500;
       transition: all 0.2s ease;
     }
 
     .gh-pill:hover {
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.22);
       color: #ffffff;
       background: var(--bg-card);
     }
@@ -177,9 +195,10 @@
 
     .gh-pill__count {
       background: rgba(255, 255, 255, 0.08);
-      padding: 1px 6px;
+      padding: 1px 7px;
       border-radius: 9999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
+      color: #e2e8f0;
     }
 
     /* Buttons */
@@ -188,25 +207,40 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 20px;
-      border-radius: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
       font-weight: 600;
       font-size: 0.92rem;
       text-decoration: none;
       transition: all 0.2s ease;
       cursor: pointer;
-      border: none;
+      border: 1px solid transparent;
+      white-space: nowrap;
     }
 
     .btn--primary {
-      background: #2563eb;
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
       color: #ffffff;
-      box-shadow: 0 4px 20px var(--accent-glow);
+      box-shadow: 0 4px 20px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
     .btn--primary:hover {
-      background: #1d4ed8;
-      box-shadow: 0 6px 24px rgba(37, 99, 235, 0.4);
+      background: linear-gradient(180deg, #4f90f7 0%, #1d4ed8 100%);
+      box-shadow: 0 8px 26px rgba(37, 99, 235, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn--emerald {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.12) 100%);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.12);
+    }
+
+    .btn--emerald:hover {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(16, 185, 129, 0.7);
+      color: #ecfdf5;
       transform: translateY(-1px);
     }
 
@@ -218,14 +252,15 @@
 
     .btn--secondary:hover {
       background: var(--bg-card);
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.22);
       color: #ffffff;
+      transform: translateY(-1px);
     }
 
     .btn--lg {
-      padding: 14px 28px;
-      font-size: 1.02rem;
-      border-radius: 10px;
+      padding: 13px 24px;
+      font-size: 0.98rem;
+      border-radius: 11px;
     }
 
     /* Hero Section */
@@ -233,7 +268,7 @@
       position: relative;
       max-width: var(--max-width);
       margin: 0 auto;
-      padding: 72px 24px 60px;
+      padding: 64px 24px 48px;
       text-align: center;
       z-index: 1;
     }
@@ -241,13 +276,13 @@
     .hero__chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(59, 130, 246, 0.08);
-      border: 1px solid rgba(59, 130, 246, 0.25);
-      padding: 6px 14px;
+      gap: 9px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 6px 15px;
       border-radius: 9999px;
-      color: #93c5fd;
-      font-size: 0.85rem;
+      color: #6ee7b7;
+      font-size: 0.84rem;
       font-weight: 500;
       text-decoration: none;
       margin-bottom: 24px;
@@ -255,29 +290,29 @@
     }
 
     .hero__chip:hover {
-      background: rgba(59, 130, 246, 0.15);
-      border-color: rgba(59, 130, 246, 0.4);
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.5);
     }
 
     .hero__chip-dot {
       width: 7px;
       height: 7px;
-      background: #3b82f6;
+      background: var(--emerald);
       border-radius: 50%;
-      box-shadow: 0 0 8px #3b82f6;
+      box-shadow: 0 0 10px var(--emerald);
       animation: pulse 2s infinite;
     }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.85); }
+      50% { opacity: 0.55; transform: scale(0.85); }
     }
 
     .hero__title {
-      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-size: clamp(2.35rem, 5vw, 4.1rem);
       font-weight: 800;
-      line-height: 1.15;
-      letter-spacing: -0.03em;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
       margin-bottom: 20px;
     }
 
@@ -288,16 +323,16 @@
     }
 
     .hero__title .accent-text {
-      background: linear-gradient(135deg, #60a5fa 30%, #3b82f6 100%);
+      background: linear-gradient(125deg, #60a5fa 20%, #3b82f6 55%, #10b981 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .hero__sub {
-      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      font-size: clamp(1.02rem, 1.9vw, 1.2rem);
       color: var(--text-muted);
-      max-width: 720px;
-      margin: 0 auto 36px;
+      max-width: 740px;
+      margin: 0 auto 34px;
       font-weight: 400;
     }
 
@@ -306,20 +341,22 @@
       flex-direction: column;
       align-items: center;
       gap: 16px;
-      margin-bottom: 48px;
+      margin-bottom: 52px;
     }
 
     .hero__cta-buttons {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .hero__os-pills {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       align-items: center;
-      gap: 10px;
+      gap: 8px 12px;
       font-size: 0.85rem;
       color: var(--text-dim);
     }
@@ -334,44 +371,90 @@
       color: #ffffff;
     }
 
-    /* Hero Showcase Frame */
-    .hero__frame-wrap {
-      max-width: 1040px;
+    /* Dual Device Showcase (Desktop + Android) */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.35fr) minmax(220px, 0.85fr);
+      gap: 24px;
+      align-items: center;
+      max-width: 1120px;
       margin: 0 auto;
-      border-radius: 14px;
-      padding: 8px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02));
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(59, 130, 246, 0.12);
     }
 
-    .hero__frame {
+    .device-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.72), 0 0 42px rgba(59, 130, 246, 0.12);
+      position: relative;
+    }
+
+    .device-card--android {
+      padding: 9px;
+      border-radius: 28px;
+      max-width: 285px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.35), rgba(255, 255, 255, 0.05));
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.78), 0 0 36px rgba(16, 185, 129, 0.16);
+    }
+
+    .device-card__inner {
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      background: #000000;
+      background: #090b10;
     }
 
-    .hero__frame img {
+    .device-card--android .device-card__inner {
+      border-radius: 21px;
+    }
+
+    .device-card__inner img {
       width: 100%;
       height: auto;
       display: block;
     }
 
+    .device-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .device-tag {
+      background: rgba(13, 17, 27, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      letter-spacing: 0.01em;
+    }
+
+    .device-tag--green {
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
     /* Metrics Strip */
     .metrics {
       max-width: var(--max-width);
-      margin: 60px auto 40px;
+      margin: 56px auto 32px;
       padding: 0 24px;
+      position: relative;
+      z-index: 1;
     }
 
     .metrics__grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(4, 1fr);
       gap: 20px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 32px 28px;
+      padding: 30px 24px;
     }
 
     .metric-item {
@@ -379,33 +462,40 @@
     }
 
     .metric-item__val {
-      font-size: 2.2rem;
+      font-size: 2.05rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #ffffff;
       margin-bottom: 4px;
-      background: linear-gradient(135deg, #ffffff 40%, #60a5fa 100%);
+      background: linear-gradient(135deg, #ffffff 35%, #60a5fa 80%, #34d399 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .metric-item__label {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
     }
 
-    /* Section Headers */
+    /* Sections */
     .section {
       max-width: var(--max-width);
-      margin: 90px auto 0;
+      margin: 88px auto 0;
       padding: 0 24px;
+      scroll-margin-top: 96px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .feature-card[id],
+    .platform-card[id] {
+      scroll-margin-top: 96px;
     }
 
     .section__header {
       text-align: center;
-      max-width: 680px;
-      margin: 0 auto 52px;
+      max-width: 700px;
+      margin: 0 auto 48px;
     }
 
     .section__badge {
@@ -415,43 +505,41 @@
       letter-spacing: 0.12em;
       font-weight: 700;
       color: #60a5fa;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .section__title {
-      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-size: clamp(1.75rem, 3.4vw, 2.55rem);
       font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
     }
 
     .section__desc {
       color: var(--text-muted);
-      font-size: 1.05rem;
+      font-size: 1.03rem;
     }
 
     /* Bento Features Grid */
     .features-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
     }
 
     .feature-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 32px 28px;
+      border-radius: 15px;
+      padding: 30px 26px;
       transition: all 0.25s ease;
-      position: relative;
-      overflow: hidden;
     }
 
     .feature-card:hover {
       border-color: var(--border-accent);
       background: var(--bg-card);
       transform: translateY(-2px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
     }
 
     .feature-card__icon {
@@ -459,12 +547,18 @@
       height: 44px;
       background: rgba(59, 130, 246, 0.1);
       border: 1px solid rgba(59, 130, 246, 0.25);
-      border-radius: 10px;
+      border-radius: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       color: #60a5fa;
+    }
+
+    .feature-card__icon--green {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.28);
+      color: #34d399;
     }
 
     .feature-card__icon svg {
@@ -476,31 +570,41 @@
     }
 
     .feature-card__title {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
       letter-spacing: -0.01em;
     }
 
     .feature-card__text {
       color: var(--text-muted);
-      font-size: 0.95rem;
-      line-height: 1.55;
+      font-size: 0.94rem;
+      line-height: 1.56;
     }
 
-    /* Platform Downloads Grid */
+    code, kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.85em;
+      color: #e2e8f0;
+    }
+
+    /* Platform Downloads Grid (Balanced 4 columns) */
     .platforms-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 24px;
-      margin-top: 36px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 32px;
     }
 
     .platform-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 36px 30px;
+      padding: 30px 22px 26px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -510,73 +614,134 @@
     }
 
     .platform-card:hover {
-      border-color: rgba(59, 130, 246, 0.4);
+      border-color: rgba(59, 130, 246, 0.45);
       background: var(--bg-card);
       transform: translateY(-3px);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    }
+
+    .platform-card--android {
+      border-color: rgba(16, 185, 129, 0.25);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, var(--bg-surface) 60%);
+    }
+
+    .platform-card--android:hover {
+      border-color: rgba(16, 185, 129, 0.6);
+    }
+
+    .platform-card.is-recommended {
+      border-color: rgba(59, 130, 246, 0.7);
+      box-shadow: 0 0 32px rgba(59, 130, 246, 0.16);
+    }
+
+    .platform-card__pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .platform-card--android .platform-card__pill {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .platform-card.is-recommended .platform-card__pill {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.45);
     }
 
     .platform-card__icon {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 20px;
+      margin: 8px 0 18px;
       color: #ffffff;
     }
 
+    .platform-card--android .platform-card__icon {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.28);
+      color: #34d399;
+    }
+
     .platform-card__icon svg {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       fill: currentColor;
     }
 
     .platform-card__name {
-      font-size: 1.4rem;
+      font-size: 1.32rem;
       font-weight: 700;
       margin-bottom: 6px;
     }
 
     .platform-card__spec {
       color: var(--text-dim);
-      font-size: 0.88rem;
-      margin-bottom: 22px;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+      min-height: 2.6em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .platform-card .btn {
       width: 100%;
       margin-top: auto;
+      padding: 10px 12px;
+      font-size: 0.88rem;
     }
 
     .platform-card__sub {
-      margin-top: 12px;
-      font-size: 0.78rem;
+      margin-top: 11px;
+      font-size: 0.77rem;
       color: var(--text-dim);
+      min-height: 2.5em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* Terminal / CLI Box */
+    /* CLI Box */
     .cli-box {
-      background: #000000;
+      background: #030408;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px 24px;
-      margin-top: 32px;
+      padding: 18px 22px;
+      margin-top: 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       overflow-x: auto;
     }
 
     .cli-box code {
+      background: transparent;
+      border: none;
+      padding: 0;
       color: #60a5fa;
       user-select: all;
+      white-space: nowrap;
     }
 
     .cli-box button {
@@ -596,9 +761,9 @@
       color: #ffffff;
     }
 
-    /* FAQ Accordion */
+    /* FAQ */
     .faq-list {
-      max-width: 780px;
+      max-width: 800px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -614,16 +779,17 @@
     }
 
     .faq-item:hover {
-      border-color: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.16);
     }
 
     .faq-question {
-      padding: 20px 24px;
+      padding: 19px 24px;
       font-weight: 600;
-      font-size: 1.05rem;
+      font-size: 1.03rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       cursor: pointer;
       user-select: none;
     }
@@ -631,6 +797,7 @@
     .faq-question svg {
       width: 18px;
       height: 18px;
+      flex-shrink: 0;
       fill: none;
       stroke: var(--text-muted);
       stroke-width: 2.5;
@@ -648,22 +815,23 @@
       transition: max-height 0.3s ease, padding 0.3s ease;
       padding: 0 24px;
       color: var(--text-muted);
-      font-size: 0.95rem;
-      line-height: 1.6;
+      font-size: 0.94rem;
     }
 
     .faq-item.active .faq-answer {
-      max-height: 300px;
+      max-height: 360px;
       padding: 0 24px 20px;
     }
 
     /* Footer */
     .footer {
+      margin-top: 100px;
       border-top: 1px solid var(--border);
       background: var(--bg-surface);
-      margin-top: 100px;
-      padding: 48px 24px 40px;
+      padding: 40px 24px;
       text-align: center;
+      position: relative;
+      z-index: 1;
     }
 
     .footer__inner {
@@ -672,11 +840,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
     }
 
     .footer__credits {
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       color: var(--text-muted);
     }
 
@@ -686,6 +854,8 @@
 
     .footer__links {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 20px;
     }
 
@@ -700,30 +870,49 @@
       color: #ffffff;
     }
 
+    @media (max-width: 960px) {
+      .platforms-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .showcase-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 768px) {
       .nav__links {
         display: none;
       }
       .hero {
-        padding: 48px 16px 40px;
+        padding: 44px 16px 36px;
       }
       .metrics__grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .features-grid,
+      .platforms-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Ambient Glow -->
+  <div class="bg-grid"></div>
   <div class="bg-glow"></div>
 
-  <!-- Header / Navigation -->
+  <!-- Navigation -->
   <header class="nav">
     <div class="nav__inner">
       <a class="nav__brand" href="#top">
         <div class="nav__logo-badge">
-          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+          <svg viewBox="0 0 64 64">
+            <path d="M32 8L52 16V30C52 43 43.5 53 32 57C20.5 53 12 43 12 30V16L32 8Z" fill="#162447" stroke="#60a5fa" stroke-width="3.5"/>
+            <path d="M23 32L29.5 38.5L42 25" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
         <span>Bypass Browser</span>
       </a>
@@ -740,7 +929,7 @@
         <a class="gh-pill" href="https://github.com/chiragchanchal/Bypass-Browser" target="_blank" rel="noopener">
           <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           <span>Star</span>
-          <span class="gh-pill__count" id="starCount">★</span>
+          <span class="gh-pill__count" id="starCount">&#9733;</span>
         </a>
         <a class="btn btn--primary" href="#download">Download</a>
       </div>
@@ -752,9 +941,9 @@
     <section class="hero">
       <a class="hero__chip" id="heroChipLink" href="https://github.com/chiragchanchal/Bypass-Browser/releases/latest" target="_blank" rel="noopener">
         <span class="hero__chip-dot"></span>
-        <span id="heroChipText">v1.2.0 Cross-Platform Release is Live</span>
-        <span style="opacity: 0.5;">·</span>
-        <span style="text-decoration: underline;">See Release Notes →</span>
+        <span id="heroChipText">v2.0.0 Native Rust &amp; Android Release</span>
+        <span style="opacity: 0.45;">&middot;</span>
+        <span style="text-decoration: underline;">See Release Notes &rarr;</span>
       </a>
 
       <h1 class="hero__title">
@@ -763,7 +952,7 @@
       </h1>
 
       <p class="hero__sub">
-        Bypass Browser is a minimalist, privacy-first desktop browser for Windows, macOS, and Linux. Built with randomized hardware signatures, ephemeral RAM-only sandboxing, and full Chrome & Firefox Extension Mode.
+        Bypass Browser is a native Rust privacy browser for Windows, macOS, and Linux &mdash; plus a native Android app. Built with randomized hardware signatures, ephemeral RAM-only sandboxing, Chrome &amp; Firefox Extension Mode, and automatic GitHub updates.
       </p>
 
       <div class="hero__cta-group">
@@ -772,30 +961,48 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
             <span id="smartDownloadText">Download Bypass Browser</span>
           </a>
+          <a class="btn btn--emerald btn--lg" id="heroAndroidBtn" href="https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Android.apk">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67c-.19-.29-.54-.38-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C3.58 10.97 1.71 13.79 1.5 17.07h21c-.21-3.28-2.08-6.1-4.9-7.59zM8 14.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm8 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
+            <span id="heroAndroidText">Get Android APK</span>
+          </a>
           <a class="btn btn--secondary btn--lg" href="https://github.com/chiragchanchal/Bypass-Browser" target="_blank" rel="noopener">
             <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-            <span>View Source on GitHub</span>
+            <span>Source Code</span>
           </a>
         </div>
 
         <div class="hero__os-pills">
-          <span>Available on:</span>
-          <a href="#download-windows">Windows</a> ·
-          <a href="#download-macos">macOS</a> ·
-          <a href="#download-linux">Linux</a> ·
-          <a href="https://github.com/chiragchanchal/Bypass-Browser" target="_blank">Python Source</a>
+          <span>All Platforms:</span>
+          <a href="#download-windows">Windows</a> &middot;
+          <a href="#download-macos">macOS Universal</a> &middot;
+          <a href="#download-android">Android APK</a> &middot;
+          <a href="#download-linux">Linux</a>
         </div>
       </div>
 
-      <!-- App Screenshot Frame -->
-      <div class="hero__frame-wrap">
-        <div class="hero__frame">
-          <img src="assets/screenshots/extension_mode.png" alt="Bypass Browser running on desktop showing Extension Mode and privacy controls" width="1226" height="812" loading="eager">
+      <!-- Dual Device Showcase -->
+      <div class="showcase-grid">
+        <div class="device-wrap">
+          <div class="device-card">
+            <div class="device-card__inner">
+              <img src="assets/screenshots/extension_mode.png" alt="Bypass Browser Desktop Edition showing Extension Mode and anti-fingerprinting sandbox" width="1226" height="812" loading="eager">
+            </div>
+          </div>
+          <span class="device-tag">Desktop Edition &middot; Native Rust (Windows / macOS / Linux)</span>
+        </div>
+
+        <div class="device-wrap">
+          <div class="device-card device-card--android">
+            <div class="device-card__inner">
+              <img src="assets/screenshots/android_home.png" alt="Bypass Browser Android App Clean Slate screen with anti-fingerprinting status bar" width="1080" height="2400" loading="eager">
+            </div>
+          </div>
+          <span class="device-tag device-tag--green">Android Edition &middot; Ephemeral WebView</span>
         </div>
       </div>
     </section>
 
-    <!-- Metrics Banner -->
+    <!-- Metrics Strip -->
     <section class="metrics">
       <div class="metrics__grid">
         <div class="metric-item">
@@ -804,15 +1011,15 @@
         </div>
         <div class="metric-item">
           <div class="metric-item__val">100%</div>
-          <div class="metric-item__label">Ephemeral InPrivate RAM</div>
+          <div class="metric-item__label">Ephemeral InPrivate Sandbox</div>
         </div>
         <div class="metric-item">
-          <div class="metric-item__val">&lt; 14 MB</div>
-          <div class="metric-item__label">Lightweight Standalone Package</div>
+          <div class="metric-item__val">Rust + Kotlin</div>
+          <div class="metric-item__label">Native Engine, Zero Bloat</div>
         </div>
         <div class="metric-item">
-          <div class="metric-item__val">3 OSs</div>
-          <div class="metric-item__label">Windows, macOS & Linux</div>
+          <div class="metric-item__val">4 OSs</div>
+          <div class="metric-item__label">Windows, macOS, Android &amp; Linux</div>
         </div>
       </div>
     </section>
@@ -820,9 +1027,9 @@
     <!-- Features Section -->
     <section class="section" id="features">
       <div class="section__header">
-        <span class="section__badge">Features</span>
+        <span class="section__badge">Core Privacy Engine</span>
         <h2 class="section__title">Built for total session isolation.</h2>
-        <p class="section__desc">Traditional browsers remember everything. Bypass Browser starts pristine, leaves zero traces on disk, and disguises your device fingerprint.</p>
+        <p class="section__desc">Every launch starts pristine across desktop and mobile, disguises your device fingerprint, and wipes active memory on exit.</p>
       </div>
 
       <div class="features-grid">
@@ -831,7 +1038,7 @@
             <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </div>
           <h3 class="feature-card__title">Zero Disk Footprint</h3>
-          <p class="feature-card__text">Every browsing session lives in an isolated RAM sandbox. When you close the window or hit Fresh Reset, cookies, cache, storage, and history are wiped immediately with exponential-backoff retries.</p>
+          <p class="feature-card__text">Desktop sessions isolate data inside ephemeral InPrivate temp sandboxes purged with multi-pass retries on exit; Android clears cookies, WebStorage, form data, and cache automatically on reset and close.</p>
         </div>
 
         <div class="feature-card">
@@ -839,39 +1046,39 @@
             <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           </div>
           <h3 class="feature-card__title">Anti-Fingerprint Stealth Shield</h3>
-          <p class="feature-card__text">Injected stealth script introduces imperceptible 1-pixel shifts to HTML5 Canvas rendering, randomizes WebGL vendor and renderer strings, and spoofs CPU hardware concurrency to defeat device fingerprinters.</p>
+          <p class="feature-card__text">Injected document-start script applies randomized per-session 1-pixel Canvas entropy, masks WebGL vendor &amp; renderer strings, and spoofs <code>navigator.hardwareConcurrency</code> on Desktop &amp; Android.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-card__icon">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
           </div>
-          <h3 class="feature-card__title">1-Click Clean Slate Reset</h3>
-          <p class="feature-card__text">Press <kbd>Ctrl+Shift+Delete</kbd> or click <code>🧹 Fresh Reset</code> to flush active memory, generate a completely new fingerprint identity salt, and reset immediately to a clean slate.</p>
+          <h3 class="feature-card__title">1-Click Fresh Reset</h3>
+          <p class="feature-card__text">Press <kbd>Ctrl+Shift+Delete</kbd> or tap <code>&#129529; Fresh Reset</code> on Windows, macOS, or Android to scrub active caches, rotate a brand-new session identity salt, and restore a clean slate instantly.</p>
         </div>
 
         <div class="feature-card">
-          <div class="feature-card__icon">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+          <div class="feature-card__icon feature-card__icon--green">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           </div>
-          <h3 class="feature-card__title">Seamless Auto-Updates</h3>
-          <p class="feature-card__text">When updates are published on GitHub, installed instances across all devices automatically discover the update, stage it in the background, and seamlessly upgrade your browser on restart.</p>
+          <h3 class="feature-card__title">Push-Synced Auto-Updates</h3>
+          <p class="feature-card__text">Every code push builds signed Windows, macOS Universal, Linux, and Android releases on GitHub. Running Desktop and Android apps detect, download, and install updates automatically.</p>
         </div>
 
-        <div class="feature-card">
+        <div class="feature-card" id="security">
           <div class="feature-card__icon">
             <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </div>
           <h3 class="feature-card__title">Security-Audited Lockdown</h3>
-          <p class="feature-card__text">Strict omnibox URL sanitization blocks dangerous pseudo-protocols (<code>javascript:</code>, <code>data:</code>). Native host objects and web message bridges are disabled to protect your host OS.</p>
+          <p class="feature-card__text">Strict URL sanitization turns <code>javascript:</code>, <code>vbscript:</code>, and <code>data:text/html</code> into safe searches. Zip-Slip traversal checks validate every <code>.crx</code>/<code>.xpi</code> archive; Android disables cloud backup (<code>allowBackup=false</code>) and third-party cookies.</p>
         </div>
 
         <div class="feature-card">
-          <div class="feature-card__icon">
+          <div class="feature-card__icon feature-card__icon--green">
             <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
           </div>
-          <h3 class="feature-card__title">Native Web Engines</h3>
-          <p class="feature-card__text">No massive 250 MB browser runtime bundles. Uses native Microsoft Edge WebView2 on Windows, Apple WebKit on macOS, and WebKit2GTK on Linux for instant launch times and low memory use.</p>
+          <h3 class="feature-card__title">Pure Rust &amp; Android Kotlin</h3>
+          <p class="feature-card__text">Zero Python interpreter, zero PyInstaller bootloader bloat. Uses native Edge WebView2 on Windows, Apple WKWebView on macOS, WebKit2GTK on Linux, and AndroidX WebKit on mobile.</p>
         </div>
       </div>
     </section>
@@ -879,9 +1086,9 @@
     <!-- Extension Mode Section -->
     <section class="section" id="extensions">
       <div class="section__header">
-        <span class="section__badge">Add-ons & Extensibility</span>
-        <h2 class="section__title">Chrome & Firefox Extension Mode</h2>
-        <p class="section__desc">Use your favorite ad-blockers, developer tools, and extensions without sacrificing RAM isolation.</p>
+        <span class="section__badge">Add-ons &amp; Extensibility</span>
+        <h2 class="section__title">Chrome, Firefox &amp; UserScript Support</h2>
+        <p class="section__desc">Load extensions and custom scripts across Desktop and Android inside your RAM-isolated session.</p>
       </div>
 
       <div class="features-grid">
@@ -890,23 +1097,23 @@
             <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
           </div>
           <h3 class="feature-card__title">Package Installer (.crx / .xpi / .zip)</h3>
-          <p class="feature-card__text">Select any downloaded Chrome <code>.crx</code> file or Firefox <code>.xpi</code> add-on archive. Bypass Browser automatically parses package headers, extracts contents, and injects the extension in real time.</p>
+          <p class="feature-card__text">Tap <code>&#129513;</code> to import Chrome <code>Cr24</code> v2/v3 packages, Firefox <code>.xpi</code> add-ons, or standalone <code>.js</code> userscripts cleanly with path traversal validation.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-card__icon">
             <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <h3 class="feature-card__title">Load Unpacked Folders</h3>
-          <p class="feature-card__text">Select any custom folder containing a <code>manifest.json</code> to load your developer add-ons or unpacked extensions immediately with zero configuration.</p>
+          <h3 class="feature-card__title">Unpacked Developer Folders</h3>
+          <p class="feature-card__text">Load any local extension folder containing <code>manifest.json</code> on Desktop, or drop folders inside <code>extensions/</code> so they load automatically at launch.</p>
         </div>
 
         <div class="feature-card">
-          <div class="feature-card__icon">
+          <div class="feature-card__icon feature-card__icon--green">
             <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           </div>
-          <h3 class="feature-card__title">Ephemeral Extensions Sandbox</h3>
-          <p class="feature-card__text">Extensions run strictly within the ephemeral InPrivate memory sandbox. Any data or tokens created by extensions are discarded when you exit or reset the session.</p>
+          <h3 class="feature-card__title">Isolated Runtime Injection</h3>
+          <p class="feature-card__text">Extensions run inside the ephemeral session only. Cookies or storage tokens generated during your browsing session vanish on close or Fresh Reset.</p>
         </div>
       </div>
     </section>
@@ -915,57 +1122,75 @@
     <section class="section" id="download">
       <div class="section__header">
         <span class="section__badge">Get Bypass Browser</span>
-        <h2 class="section__title">Download for your platform</h2>
-        <p class="section__desc">Free, open source, and lightweight. Choose your operating system below to start browsing with zero footprint.</p>
+        <h2 class="section__title">Download for Desktop &amp; Android</h2>
+        <p class="section__desc">Compiled natively in Rust for desktop &amp; Kotlin for Android. Every release auto-updates directly from GitHub.</p>
       </div>
 
       <div class="platforms-grid">
         <!-- Windows Card -->
         <div class="platform-card" id="download-windows">
+          <span class="platform-card__pill" id="winBadge">Desktop</span>
           <div class="platform-card__icon">
             <svg viewBox="0 0 24 24"><path d="M3 5.5 10.4 4.5v7H3zM11.4 4.36 21 3v8.5h-9.6zM3 12.5h7.4v7L3 18.5zM11.4 12.5H21V21l-9.6-1.36z"/></svg>
           </div>
           <h3 class="platform-card__name">Windows</h3>
-          <p class="platform-card__spec" id="winSpec">Windows 10 & 11 · 64-bit · 13.7 MB</p>
+          <p class="platform-card__spec" id="winSpec">Windows 10 &amp; 11 &middot; 64-bit Native Rust</p>
           <a class="btn btn--primary" id="winDownloadBtn" href="https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Windows-x64.zip">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
-            <span>Download .zip (x64)</span>
+            <span>Download .zip</span>
           </a>
-          <span class="platform-card__sub">Extract and run BypassBrowser.exe</span>
+          <span class="platform-card__sub">Extract &amp; run BypassBrowser.exe</span>
         </div>
 
         <!-- macOS Card -->
         <div class="platform-card" id="download-macos">
+          <span class="platform-card__pill" id="macBadge">Universal</span>
           <div class="platform-card__icon">
             <svg viewBox="0 0 24 24"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.65zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.09 1.75-.96 2.79 1.02.08 2.05-.51 2.68-1.27z"/></svg>
           </div>
           <h3 class="platform-card__name">macOS</h3>
-          <p class="platform-card__spec" id="macSpec">Apple Silicon & Intel · macOS 11+ · 34.9 MB</p>
+          <p class="platform-card__spec" id="macSpec">Apple Silicon &amp; Intel &middot; macOS 11+ Rust</p>
           <a class="btn btn--primary" id="macDownloadBtn" href="https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-macOS-Universal.zip">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
-            <span>Download .zip (Universal)</span>
+            <span>Download .zip</span>
           </a>
-          <span class="platform-card__sub">Extract and run BypassBrowser.app</span>
+          <span class="platform-card__sub">Move BypassBrowser.app to Applications</span>
+        </div>
+
+        <!-- Android Card -->
+        <div class="platform-card platform-card--android" id="download-android">
+          <span class="platform-card__pill" id="androidBadge">Mobile APK</span>
+          <div class="platform-card__icon">
+            <svg viewBox="0 0 24 24"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67c-.19-.29-.54-.38-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C3.58 10.97 1.71 13.79 1.5 17.07h21c-.21-3.28-2.08-6.1-4.9-7.59zM8 14.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm8 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
+          </div>
+          <h3 class="platform-card__name">Android</h3>
+          <p class="platform-card__spec" id="androidSpec">Android 8.0+ (Phones &amp; Tablets) &middot; APK</p>
+          <a class="btn btn--emerald" id="androidDownloadBtn" href="https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Android.apk">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+            <span>Download .apk</span>
+          </a>
+          <span class="platform-card__sub">Install APK with built-in auto-updates</span>
         </div>
 
         <!-- Linux Card -->
         <div class="platform-card" id="download-linux">
+          <span class="platform-card__pill" id="linuxBadge">x86_64</span>
           <div class="platform-card__icon">
             <svg viewBox="0 0 24 24"><path d="M12 2C9.5 2 7.5 4 7.5 6.5c0 1.2.5 2.3 1.3 3.1-.2.8-.8 2.4-.8 4.4 0 2.2 1.3 4 3 4.8-.4.6-.7 1.3-.7 2.2 0 1.7 1.3 3 3 3s3-1.3 3-3c0-.9-.3-1.6-.7-2.2 1.7-.8 3-2.6 3-4.8 0-2-.6-3.6-.8-4.4.8-.8 1.3-1.9 1.3-3.1C19.5 4 17.5 2 15 2h-3zm-1 3.5c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm4 0c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1z"/></svg>
           </div>
           <h3 class="platform-card__name">Linux</h3>
-          <p class="platform-card__spec" id="linuxSpec">Ubuntu, Debian, Fedora, Arch · 45.3 MB</p>
+          <p class="platform-card__spec" id="linuxSpec">Ubuntu, Debian, Fedora, Arch &middot; Rust</p>
           <a class="btn btn--primary" id="linuxDownloadBtn" href="https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Linux-x86_64.tar.gz">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
-            <span>Download .tar.gz (x86_64)</span>
+            <span>Download .tar.gz</span>
           </a>
-          <span class="platform-card__sub">Extract and execute ./BypassBrowser</span>
+          <span class="platform-card__sub">Extract &amp; execute ./BypassBrowser</span>
         </div>
       </div>
 
-      <!-- Quick Run from Source CLI -->
+      <!-- Quick Build from Source CLI -->
       <div class="cli-box">
-        <code>git clone https://github.com/chiragchanchal/Bypass-Browser.git &amp;&amp; cd Bypass-Browser &amp;&amp; pip install -r requirements.txt &amp;&amp; python browser.py</code>
+        <code>git clone https://github.com/chiragchanchal/Bypass-Browser.git &amp;&amp; cd Bypass-Browser &amp;&amp; cargo run --release</code>
         <button id="copyCliBtn" onclick="copyCli()">Copy</button>
       </div>
     </section>
@@ -975,7 +1200,7 @@
       <div class="section__header">
         <span class="section__badge">FAQ</span>
         <h2 class="section__title">Frequently Asked Questions</h2>
-        <p class="section__desc">Everything you need to know about Bypass Browser and its security design.</p>
+        <p class="section__desc">Everything about Bypass Browser across Desktop and Android.</p>
       </div>
 
       <div class="faq-list">
@@ -985,37 +1210,37 @@
             <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div class="faq-answer">
-            <p>Standard Incognito mode only prevents your history from being saved to your local disk, but it leaves your hardware fingerprint (Canvas hash, WebGL renderer, CPU core count, audio latency) completely exposed to trackers. Bypass Browser actively randomizes your Canvas pixel signatures, masks your GPU and concurrency values, and completely purges all in-memory caches upon closing.</p>
+            <p>Standard Incognito still exposes your Canvas hash, WebGL GPU strings, and CPU concurrency across tabs and sessions. Bypass Browser actively randomizes those hardware/canvas signals on every session and Fresh Reset while scrubbing caches and local storage completely.</p>
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-question">
-            <span>Can I install Chrome or Firefox extensions?</span>
+            <span>How do automatic updates work on Windows, macOS, and Android?</span>
             <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div class="faq-answer">
-            <p>Yes! Click the 🧩 puzzle icon on the top toolbar to install extensions from Chrome <code>.crx</code> packages, Firefox <code>.xpi</code> archives, or unpacked developer directories containing a <code>manifest.json</code>. You can also drop unpacked folders directly into the <code>extensions/</code> directory for automatic launch.</p>
+            <p>On launch (and periodically in the background), Bypass Browser checks GitHub Releases and <code>version.json</code>. Windows and macOS automatically stage the new Rust binary and swap on restart or exit; Android downloads the latest signed APK and opens Android&rsquo;s 1-tap package updater automatically.</p>
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-question">
-            <span>How do automatic updates work?</span>
+            <span>Can I install Chrome or Firefox extensions on Desktop and Android?</span>
             <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div class="faq-answer">
-            <p>On startup, a background worker queries GitHub for new version releases. When an update is detected, it is quietly downloaded in the background. A prompt appears allowing you to restart and update in 2 seconds, or apply the update seamlessly the next time you close the browser.</p>
+            <p>Yes! Tap the <code>&#129513;</code> button in the toolbar to install Chrome <code>.crx</code> packages, Firefox <code>.xpi</code> add-ons, <code>.zip</code> bundles, or <code>.js</code> userscripts safely validated against path traversal.</p>
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-question">
-            <span>Are any files left behind on my computer after browsing?</span>
+            <span>Are any files or browsing traces left behind?</span>
             <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div class="faq-answer">
-            <p>Zero. All temporary session storage is allocated in memory and a protected temporary folder that is wiped on exit using multi-pass retries. Even if the process is terminated abruptly, stale session wipers clean up lingering data on the next launch.</p>
+            <p>Desktop builds isolate all temporary WebView files into an ephemeral temp session folder deleted with retry backoff on exit and crash recovery. Android clears cookies, WebStorage, form data, and cache on Fresh Reset and exit with cloud backup disabled.</p>
           </div>
         </div>
       </div>
@@ -1028,35 +1253,50 @@
       <div class="footer__credits">
         <strong>Bypass Browser</strong> &bull; Created &amp; Maintained by <strong>Chirag Chanchal</strong> (<a href="mailto:chiragchanchal2345@gmail.com" style="color: #60a5fa; text-decoration: none;">chiragchanchal2345@gmail.com</a>)
       </div>
-      <p style="color: var(--text-dim); font-size: 0.85rem;">Released under the open-source MIT License &bull; Free for personal and commercial use.</p>
+      <p style="color: var(--text-dim); font-size: 0.85rem;">Released under the open-source MIT License &bull; Native Rust Desktop &amp; Android.</p>
       <div class="footer__links">
-        <a href="https://github.com/chiragchanchal/Bypass-Browser" target="_blank">GitHub Repository</a>
-        <a href="https://github.com/chiragchanchal/Bypass-Browser/releases" target="_blank">All Releases</a>
-        <a href="https://github.com/chiragchanchal/Bypass-Browser/issues" target="_blank">Issue Tracker</a>
+        <a href="https://github.com/chiragchanchal/Bypass-Browser" target="_blank" rel="noopener">GitHub Repository</a>
+        <a href="https://github.com/chiragchanchal/Bypass-Browser/releases" target="_blank" rel="noopener">All Releases</a>
+        <a href="https://github.com/chiragchanchal/Bypass-Browser/actions" target="_blank" rel="noopener">Build Status</a>
+        <a href="https://github.com/chiragchanchal/Bypass-Browser/issues" target="_blank" rel="noopener">Issue Tracker</a>
       </div>
     </div>
   </footer>
 
   <script>
-    // 1. Detect User OS for Smart Primary Download Button
+    // 1. Detect User OS for Smart Primary Download Button & Card Highlighting
     const ua = navigator.userAgent || '';
     const smartBtn = document.getElementById('smartDownloadBtn');
     const smartText = document.getElementById('smartDownloadText');
 
     let currentPlatform = 'win';
-    if (/Mac/i.test(ua)) currentPlatform = 'mac';
+    if (/Android/i.test(ua)) currentPlatform = 'android';
+    else if (/Mac/i.test(ua)) currentPlatform = 'mac';
     else if (/Linux/i.test(ua)) currentPlatform = 'linux';
 
-    // Set initial fallback links using GitHub's permanent latest release endpoint
-    if (currentPlatform === 'win') {
+    function markRecommended(cardId, badgeId) {
+      const card = document.getElementById(cardId);
+      const badge = document.getElementById(badgeId);
+      if (card) card.classList.add('is-recommended');
+      if (badge) badge.innerText = 'Recommended';
+    }
+
+    if (currentPlatform === 'android') {
+      smartBtn.href = 'https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Android.apk';
+      smartText.innerText = 'Download for Android (.apk)';
+      markRecommended('download-android', 'androidBadge');
+    } else if (currentPlatform === 'win') {
       smartBtn.href = 'https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Windows-x64.zip';
       smartText.innerText = 'Download for Windows (x64)';
+      markRecommended('download-windows', 'winBadge');
     } else if (currentPlatform === 'mac') {
       smartBtn.href = 'https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-macOS-Universal.zip';
       smartText.innerText = 'Download for macOS (Universal)';
+      markRecommended('download-macos', 'macBadge');
     } else if (currentPlatform === 'linux') {
       smartBtn.href = 'https://github.com/chiragchanchal/Bypass-Browser/releases/latest/download/BypassBrowser-Linux-x86_64.tar.gz';
       smartText.innerText = 'Download for Linux (x86_64)';
+      markRecommended('download-linux', 'linuxBadge');
     }
 
     // 2. Dynamically Fetch Latest Release from GitHub API
@@ -1069,38 +1309,34 @@
           const tagName = data.tag_name;
           const releaseUrl = data.html_url || `https://github.com/${repo}/releases/latest`;
 
-          // Update Hero Chip Badge with Latest Version & Release Notes link
           const chipText = document.getElementById('heroChipText');
           const chipLink = document.getElementById('heroChipLink');
           if (chipText) chipText.innerText = `${tagName} Latest Release is Live`;
           if (chipLink) chipLink.href = releaseUrl;
 
-          // Helper: Format bytes to MB
           function formatMB(bytes) {
             return bytes ? (bytes / (1024 * 1024)).toFixed(1) + ' MB' : '';
           }
 
-          // Locate platform assets from GitHub API
-          let winAsset = null, macAsset = null, linuxAsset = null;
+          let winAsset = null, macAsset = null, linuxAsset = null, androidAsset = null;
           if (Array.isArray(data.assets)) {
             winAsset = data.assets.find(a => a.name.includes('Windows'));
             macAsset = data.assets.find(a => a.name.includes('macOS'));
             linuxAsset = data.assets.find(a => a.name.includes('Linux'));
+            androidAsset = data.assets.find(a => a.name.endsWith('.apk') || a.name.includes('Android'));
           }
 
-          // Update Windows Card
           if (winAsset) {
             const winBtn = document.getElementById('winDownloadBtn');
             const winSpec = document.getElementById('winSpec');
             if (winBtn) winBtn.href = winAsset.browser_download_url;
-            if (winSpec) winSpec.innerText = `Windows 10 & 11 · 64-bit · ${formatMB(winAsset.size)}`;
+            if (winSpec) winSpec.innerText = `Windows 10 & 11 · Native Rust · ${formatMB(winAsset.size)}`;
             if (currentPlatform === 'win') {
               smartBtn.href = winAsset.browser_download_url;
               smartText.innerText = `Download for Windows (x64) · ${formatMB(winAsset.size)}`;
             }
           }
 
-          // Update macOS Card
           if (macAsset) {
             const macBtn = document.getElementById('macDownloadBtn');
             const macSpec = document.getElementById('macSpec');
@@ -1112,7 +1348,21 @@
             }
           }
 
-          // Update Linux Card
+          if (androidAsset) {
+            const andBtn = document.getElementById('androidDownloadBtn');
+            const andSpec = document.getElementById('androidSpec');
+            const heroAnd = document.getElementById('heroAndroidBtn');
+            const heroAndTxt = document.getElementById('heroAndroidText');
+            if (andBtn) andBtn.href = androidAsset.browser_download_url;
+            if (andSpec) andSpec.innerText = `Android 8.0+ · APK · ${formatMB(androidAsset.size)}`;
+            if (heroAnd) heroAnd.href = androidAsset.browser_download_url;
+            if (heroAndTxt) heroAndTxt.innerText = `Get Android APK · ${formatMB(androidAsset.size)}`;
+            if (currentPlatform === 'android') {
+              smartBtn.href = androidAsset.browser_download_url;
+              smartText.innerText = `Download for Android (.apk) · ${formatMB(androidAsset.size)}`;
+            }
+          }
+
           if (linuxAsset) {
             const linuxBtn = document.getElementById('linuxDownloadBtn');
             const linuxSpec = document.getElementById('linuxSpec');
@@ -1154,7 +1404,7 @@
 
     // 5. Copy CLI Command
     function copyCli() {
-      const code = 'git clone https://github.com/chiragchanchal/Bypass-Browser.git && cd Bypass-Browser && pip install -r requirements.txt && python browser.py';
+      const code = 'git clone https://github.com/chiragchanchal/Bypass-Browser.git && cd Bypass-Browser && cargo run --release';
       navigator.clipboard.writeText(code).then(() => {
         const btn = document.getElementById('copyCliBtn');
         btn.innerText = 'Copied!';

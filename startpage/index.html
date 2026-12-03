@@ -195,6 +195,19 @@
     .credits a:hover {
       text-decoration: underline;
     }
+
+    @media (max-width: 600px) {
+      .logo-title {
+        font-size: 30px;
+      }
+      .shortcuts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .features-row {
+        flex-wrap: wrap;
+        gap: 10px 16px;
+      }
+    }
   </style>
 </head>
 <body>

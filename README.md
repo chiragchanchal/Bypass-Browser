@@ -2,7 +2,7 @@
 
 🌐 **Official Website:** [https://chiragchanchal.github.io/Bypass-Browser/](https://chiragchanchal.github.io/Bypass-Browser/)
 
-**Bypass Browser** is a minimalist, privacy-first web browser for Windows, macOS, and Linux designed for complete session freshness and anti-fingerprinting protection.
+**Bypass Browser** is a native Rust privacy browser for Windows, macOS, and Linux &mdash; plus a native Android app &mdash; designed for complete session freshness and anti-fingerprinting protection.
 
 Every time you start the application, it launches into a brand-new, isolated environment with randomized hardware signatures and zero persistent traces on disk.
 
@@ -93,63 +93,45 @@ Bypass Browser includes an integrated, zero-configuration auto-updater synchroni
 4. **Git-Aware:** If running directly from source within a cloned Git repository, the updater automatically runs `git pull origin main` and reloads.
 
 ### How to Push an Update to All Devices:
-As the repository maintainer, releasing an update across all client devices takes 3 simple steps:
-1. **Bump Version:** In `browser.py` set `APP_VERSION = "1.2.0"`. In `version.json` set `"version": "1.2.0"` and add your release notes.
-2. **Re-package Binary:** Double-click `build_exe.bat` to compile the new `dist/BypassBrowser-Windows-x64.zip`.
-3. **Push to GitHub:**
+1. Make your code updates and push to `main`:
    ```powershell
-   git commit -am "Release Bypass Browser v1.2.0"
+   git add .
+   git commit -m "Update Bypass Browser"
    git push
    ```
-Every device running Bypass Browser worldwide will now auto-update on its next launch!
+2. GitHub Actions automatically computes the next version tag, runs unit tests, builds native Rust releases (Windows x64, macOS Universal, Linux x86_64) plus Android APK, publishes the GitHub Release, and updates `version.json`.
+3. Installed desktop and Android instances detect the new release and update themselves automatically.
+
+> [!TIP]
+> For consistent Android APK signatures across CI builds (required by Android for in-place auto-updates), set `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` in GitHub Repository Secrets.
 
 ---
 
 ## Download & Installation
 
-### Option 1: Pre-built Binaries (Cross-Platform)
+### Option 1: Pre-built Binaries & Android APK (Cross-Platform)
 
-Download the package for your operating system from the [Releases](https://github.com/chiragchanchal/Bypass-Browser/releases) page:
+Download the package for your operating system from the [Website](https://chiragchanchal.github.io/Bypass-Browser/#download) or [Releases](https://github.com/chiragchanchal/Bypass-Browser/releases) page:
 
-- **🪟 Windows (10 / 11 x64):** Download `BypassBrowser-Windows-x64.zip`, extract, and double-click `BypassBrowser.exe`.
-- **🍏 macOS (Apple Silicon & Intel):** Download `BypassBrowser-macOS-Universal.zip`, extract, and launch `BypassBrowser.app`.
-- **🐧 Linux (Ubuntu, Debian, Fedora):** Download `BypassBrowser-Linux-x86_64.tar.gz`, extract, and run `./BypassBrowser`.
-
----
-
-### Option 2: Running from Source
-
-#### Windows:
-```powershell
-pip install -r requirements.txt
-python browser.py
-```
-Or double-click `BypassBrowser.vbs` for silent background launch.
-
-#### macOS:
-```bash
-pip install "pywebview[cocoa]>=5.0"
-python3 browser.py
-```
-
-#### Linux:
-```bash
-sudo apt-get install -y libwebkit2gtk-4.1-dev gir1.2-webkit2-4.1
-pip install "pywebview[gtk]>=5.0"
-python3 browser.py
-```
+- **🪟 Windows (10 / 11 x64 Rust):** Download `BypassBrowser-Windows-x64.zip`, extract, and double-click `BypassBrowser.exe`.
+- **🍏 macOS (Apple Silicon & Intel Universal Rust):** Download `BypassBrowser-macOS-Universal.zip`, extract, and open `BypassBrowser.app`.
+- **🤖 Android (8.0+ APK):** Download `BypassBrowser-Android.apk`, install, and receive in-app GitHub self-updates automatically.
+- **🐧 Linux (Ubuntu, Debian, Fedora x86_64 Rust):** Download `BypassBrowser-Linux-x86_64.tar.gz`, extract, and run `./BypassBrowser`.
 
 ---
 
-## Building the Executable
+### Option 2: Building from Source
 
-To build the standalone Windows application from source:
-1. Double-click `build_exe.bat` or run:
-```powershell
-pip install pyinstaller
-python -m PyInstaller --noconfirm --onedir --windowed --name "BypassBrowser" --add-data "startpage;startpage" browser.py
+#### Desktop (Rust):
+```bash
+cargo run --release
 ```
-The compiled output will be generated inside `dist\BypassBrowser\BypassBrowser.exe`.
+
+#### Android (Gradle / Kotlin):
+```bash
+cd android
+gradle assembleRelease
+```
 
 ---
 

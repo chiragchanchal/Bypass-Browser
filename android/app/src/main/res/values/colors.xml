@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_root">#12141a</color>
+    <color name="bg_toolbar">#1a1d26</color>
+    <color name="bg_surface">#252936</color>
+    <color name="bg_input">#0f1117</color>
+    <color name="accent_blue">#3b82f6</color>
+    <color name="accent_blue_light">#60a5fa</color>
+    <color name="privacy_green">#10b981</color>
+    <color name="text_primary">#f3f4f6</color>
+    <color name="text_muted">#9ca3af</color>
+</resources>

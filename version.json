@@ -1,8 +1,15 @@
 {
-  "version": "1.2.1",
+  "version": "2.0.0",
+  "android_version_code": 20000,
   "app_name": "Bypass Browser",
   "author": "Chirag Chanchal",
-  "release_date": "2026-12-01",
-  "release_notes": "Fix Windows launch crash (Python.Runtime.Loader.Initialize blocked by Mark-of-the-Web Zone.Identifier after ZIP extraction) and add friendly WebView2 runtime check.",
-  "download_url": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v1.2.1/BypassBrowser-Windows-x64.zip"
+  "release_date": "2026-12-03",
+  "release_notes": "Native Rust engine for Windows & macOS plus native Android app with automated GitHub self-updating.",
+  "download_url": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.0/BypassBrowser-Windows-x64.zip",
+  "platforms": {
+    "windows": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.0/BypassBrowser-Windows-x64.zip",
+    "macos": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.0/BypassBrowser-macOS-Universal.zip",
+    "linux": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.0/BypassBrowser-Linux-x86_64.tar.gz",
+    "android": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.0/BypassBrowser-Android.apk"
+  }
 }
