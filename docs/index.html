@@ -3,9 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <title>Bypass Browser — Anti-Fingerprint &amp; Zero-Footprint Browser (Desktop &amp; Android)</title>
   <meta name="description" content="Bypass Browser is a native Rust browser for Windows, macOS, and Linux plus a native Android app. Zero disk persistence, randomized canvas &amp; WebGL identities, Extension Mode, and automatic GitHub updates.">
   <meta name="keywords" content="Bypass Browser, anti-fingerprinting browser, private browser, zero footprint browser, Android privacy browser, Rust web browser, Chirag Chanchal, open source">
@@ -29,6 +27,43 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/branding/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/branding/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/branding/apple-touch-icon.png">
+
+  <!-- Structured Data (JSON-LD) so Google & Bing index Bypass Browser as software -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Bypass Browser",
+        "url": "https://chiragchanchal.github.io/Bypass-Browser/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Bypass Browser",
+        "applicationCategory": "BrowserApplication",
+        "operatingSystem": "Windows, macOS, Linux, Android",
+        "softwareVersion": "2.0.5",
+        "url": "https://chiragchanchal.github.io/Bypass-Browser/",
+        "downloadUrl": "https://github.com/chiragchanchal/Bypass-Browser/releases/latest",
+        "codeRepository": "https://github.com/chiragchanchal/Bypass-Browser",
+        "license": "https://opensource.org/licenses/MIT",
+        "image": "https://chiragchanchal.github.io/Bypass-Browser/assets/branding/logo_primary_dark.png",
+        "description": "Open-source native Rust privacy browser for Windows, macOS, and Linux plus a native Android app. Ephemeral in-memory sessions, randomized canvas/WebGL/CPU fingerprints, Chrome & Firefox Extension Mode, and automatic GitHub updates.",
+        "author": {
+          "@type": "Person",
+          "name": "Chirag Chanchal",
+          "url": "https://github.com/chiragchanchal"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    ]
+  }
+  </script>
 
   <style>
     :root {
@@ -1185,7 +1220,7 @@
     <section class="hero">
       <a class="hero__chip" id="heroChipLink" href="https://github.com/chiragchanchal/Bypass-Browser/releases/latest" target="_blank" rel="noopener">
         <span class="hero__chip-dot"></span>
-        <span id="heroChipText">v2.0.4 Latest Release is Live</span>
+        <span id="heroChipText">v2.0.5 Latest Release is Live</span>
         <span style="opacity: 0.45;">&middot;</span>
         <span style="text-decoration: underline;">See Release Notes &rarr;</span>
       </a>
