@@ -96,7 +96,10 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.toml', 'src/**') }}
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}-${{ hashFiles('src/**', 'build.rs') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}-
+            ${{ runner.os }}-cargo-
 
       - name: Run unit tests & build Windows Setup.exe + portable archive
         shell: pwsh
@@ -168,7 +171,10 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.toml', 'src/**') }}
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}-${{ hashFiles('src/**', 'build.rs') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}-
+            ${{ runner.os }}-cargo-
 
       - name: Build Universal macOS .app bundle
         env:
@@ -289,7 +295,10 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.toml', 'src/**') }}
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}-${{ hashFiles('src/**', 'build.rs') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}-
+            ${{ runner.os }}-cargo-
 
       - name: Compile Linux release binary & .deb installer
         env:
@@ -459,7 +468,7 @@ jobs:
             release-assets/BypassBrowser-Android.apk
           generate_release_notes: true
 
-      - name: Synchronize version.json on main
+      - name: Synchronize version.json & docs/version.json on main
         run: |
           set -euo pipefail
           VER="${{ needs.prepare-version.outputs.version }}"
@@ -467,6 +476,11 @@ jobs:
           ACODE="${{ needs.prepare-version.outputs.android_code }}"
           DATE_UTC=$(date -u +%Y-%m-%d)
           BASE="https://github.com/${{ github.repository }}/releases/download/${TAG}"
+
+          WIN_SIZE=$(wc -c < release-assets/BypassBrowser-Windows-x64-Setup.exe)
+          MAC_SIZE=$(wc -c < release-assets/BypassBrowser-macOS-Universal.dmg)
+          LIN_SIZE=$(wc -c < release-assets/BypassBrowser-Linux-x86_64.deb)
+          AND_SIZE=$(wc -c < release-assets/BypassBrowser-Android.apk)
 
           cat > version.json <<EOF
           {
@@ -488,14 +502,22 @@ jobs:
               "macos": "${BASE}/BypassBrowser-macOS-Universal.zip",
               "linux": "${BASE}/BypassBrowser-Linux-x86_64.tar.gz",
               "android": "${BASE}/BypassBrowser-Android.apk"
+            },
+            "sizes": {
+              "windows": ${WIN_SIZE},
+              "macos": ${MAC_SIZE},
+              "linux": ${LIN_SIZE},
+              "android": ${AND_SIZE}
             }
           }
           EOF
 
+          cp version.json docs/version.json
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet version.json; then
-            git add version.json
+          if ! git diff --quiet version.json docs/version.json; then
+            git add version.json docs/version.json
             git commit -m "chore: publish release manifest ${TAG} [skip ci]"
             git push origin HEAD:main || true
           fi

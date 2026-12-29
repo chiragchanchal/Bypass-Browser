@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Bypass Browser — Anti-Fingerprint &amp; Zero-Footprint Browser (Desktop &amp; Android)</title>
   <meta name="description" content="Bypass Browser is a native Rust browser for Windows, macOS, and Linux plus a native Android app. Zero disk persistence, randomized canvas &amp; WebGL identities, Extension Mode, and automatic GitHub updates.">
   <meta name="keywords" content="Bypass Browser, anti-fingerprinting browser, private browser, zero footprint browser, Android privacy browser, Rust web browser, Chirag Chanchal, open source">
@@ -1182,7 +1185,7 @@
     <section class="hero">
       <a class="hero__chip" id="heroChipLink" href="https://github.com/chiragchanchal/Bypass-Browser/releases/latest" target="_blank" rel="noopener">
         <span class="hero__chip-dot"></span>
-        <span id="heroChipText">v2.0.0 Native Rust &amp; Android Release</span>
+        <span id="heroChipText">v2.0.4 Latest Release is Live</span>
         <span style="opacity: 0.45;">&middot;</span>
         <span style="text-decoration: underline;">See Release Notes &rarr;</span>
       </a>
@@ -1397,7 +1400,7 @@
             </a>
             <button type="button" class="btn btn--secondary btn--lg" onclick="selectOsView('all')">Other Devices</button>
           </div>
-          <span class="spotlight-card__meta" id="spotlightMeta">Release v2.0.3 &middot; Direct Installer &middot; Open Source MIT</span>
+          <span class="spotlight-card__meta" id="spotlightMeta">Release v2.0.4 &middot; Direct Installer &middot; Open Source MIT</span>
         </div>
 
         <div class="spotlight-steps">
@@ -1645,7 +1648,9 @@
 
     const detectedOS = detectOS();
     let activeView = detectedOS;
-    let latestTagLabel = 'v2.0.0';
+    let latestTagLabel = 'v2.0.4';
+    let currentAppliedVersion = '2.0.4';
+    let lastReleaseSyncAt = 0;
 
     function renderHero(osKey) {
       const cfg = PLATFORMS[osKey] || PLATFORMS.win;
@@ -1742,66 +1747,157 @@
     renderHero(detectedOS);
     selectOsView(detectedOS, false);
 
-    // 2. Dynamically Fetch Latest Release from GitHub API
-    (function fetchLatestRelease() {
-      fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
-        .then(res => res.json())
-        .then(data => {
-          if (!data || !data.tag_name) return;
-          const tagName = data.tag_name;
-          latestTagLabel = tagName;
-          const releaseUrl = data.html_url || `https://github.com/${REPO}/releases/latest`;
+    // 2. Real-Time Multi-Source Release Sync (bypasses GitHub Pages 10-min CDN cache)
+    function compareSemver(a, b) {
+      const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+      const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < 3; i++) {
+        if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+      }
+      return 0;
+    }
 
-          const chipText = document.getElementById('heroChipText');
-          const chipLink = document.getElementById('heroChipLink');
-          if (chipText) chipText.innerText = `${tagName} Latest Release is Live`;
-          if (chipLink) chipLink.href = releaseUrl;
+    function formatMB(bytes) {
+      return bytes ? (bytes / (1024 * 1024)).toFixed(1) + ' MB' : '';
+    }
 
-          function formatMB(bytes) {
-            return bytes ? (bytes / (1024 * 1024)).toFixed(1) + ' MB' : '';
-          }
+    function applyReleaseSnapshot(snap) {
+      if (!snap || !snap.version) return;
+      const cmp = compareSemver(snap.version, currentAppliedVersion);
+      if (cmp < 0) return;
+      if (cmp === 0 && PLATFORMS.win.size && !snap.hasSizes) return;
 
-          let winAsset = null, macAsset = null, linuxAsset = null, androidAsset = null;
-          if (Array.isArray(data.assets)) {
-            winAsset = data.assets.find(a => a.name.includes('Windows') && a.name.endsWith('.exe'))
-              || data.assets.find(a => a.name.includes('Windows'));
-            macAsset = data.assets.find(a => a.name.includes('macOS') && a.name.endsWith('.dmg'))
-              || data.assets.find(a => a.name.includes('macOS'));
-            linuxAsset = data.assets.find(a => a.name.includes('Linux') && a.name.endsWith('.deb'))
-              || data.assets.find(a => a.name.includes('Linux'));
-            androidAsset = data.assets.find(a => a.name.endsWith('.apk') || a.name.includes('Android'));
-          }
+      currentAppliedVersion = snap.version;
+      latestTagLabel = snap.tagName || `v${snap.version}`;
 
-          if (winAsset) {
-            PLATFORMS.win.url = winAsset.browser_download_url;
-            PLATFORMS.win.size = formatMB(winAsset.size);
-            document.getElementById('winDownloadBtn').href = winAsset.browser_download_url;
-            document.getElementById('winSpec').innerText = `Windows 10 & 11 · Setup Installer · ${PLATFORMS.win.size}`;
-          }
-          if (macAsset) {
-            PLATFORMS.mac.url = macAsset.browser_download_url;
-            PLATFORMS.mac.size = formatMB(macAsset.size);
-            document.getElementById('macDownloadBtn').href = macAsset.browser_download_url;
-            document.getElementById('macSpec').innerText = `Apple Silicon & Intel · macOS 11+ DMG · ${PLATFORMS.mac.size}`;
-          }
-          if (androidAsset) {
-            PLATFORMS.android.url = androidAsset.browser_download_url;
-            PLATFORMS.android.size = formatMB(androidAsset.size);
-            document.getElementById('androidDownloadBtn').href = androidAsset.browser_download_url;
-            document.getElementById('androidSpec').innerText = `Android 8.0+ · APK · ${PLATFORMS.android.size}`;
-          }
-          if (linuxAsset) {
-            PLATFORMS.linux.url = linuxAsset.browser_download_url;
-            PLATFORMS.linux.size = formatMB(linuxAsset.size);
-            document.getElementById('linuxDownloadBtn').href = linuxAsset.browser_download_url;
-            document.getElementById('linuxSpec').innerText = `Ubuntu, Debian, Mint · .deb Setup · ${PLATFORMS.linux.size}`;
-          }
+      const chipText = document.getElementById('heroChipText');
+      const chipLink = document.getElementById('heroChipLink');
+      if (chipText) chipText.innerText = `${latestTagLabel} Latest Release is Live`;
+      if (chipLink) chipLink.href = snap.releaseUrl || `https://github.com/${REPO}/releases/tag/${latestTagLabel}`;
 
-          renderHero(activeView === 'all' ? detectedOS : activeView);
-          selectOsView(activeView, false);
-        })
+      if (snap.winUrl) PLATFORMS.win.url = snap.winUrl;
+      if (snap.winSize) PLATFORMS.win.size = snap.winSize;
+      if (PLATFORMS.win.url) document.getElementById('winDownloadBtn').href = PLATFORMS.win.url;
+      document.getElementById('winSpec').innerText = PLATFORMS.win.size
+        ? `Windows 10 & 11 · Setup Installer · ${PLATFORMS.win.size}`
+        : 'Windows 10 & 11 · Setup Installer';
+
+      if (snap.macUrl) PLATFORMS.mac.url = snap.macUrl;
+      if (snap.macSize) PLATFORMS.mac.size = snap.macSize;
+      if (PLATFORMS.mac.url) document.getElementById('macDownloadBtn').href = PLATFORMS.mac.url;
+      document.getElementById('macSpec').innerText = PLATFORMS.mac.size
+        ? `Apple Silicon & Intel · macOS 11+ DMG · ${PLATFORMS.mac.size}`
+        : 'Apple Silicon & Intel · macOS 11+ DMG';
+
+      if (snap.androidUrl) PLATFORMS.android.url = snap.androidUrl;
+      if (snap.androidSize) PLATFORMS.android.size = snap.androidSize;
+      if (PLATFORMS.android.url) document.getElementById('androidDownloadBtn').href = PLATFORMS.android.url;
+      document.getElementById('androidSpec').innerText = PLATFORMS.android.size
+        ? `Android 8.0+ · APK · ${PLATFORMS.android.size}`
+        : 'Android 8.0+ · APK';
+
+      if (snap.linuxUrl) PLATFORMS.linux.url = snap.linuxUrl;
+      if (snap.linuxSize) PLATFORMS.linux.size = snap.linuxSize;
+      if (PLATFORMS.linux.url) document.getElementById('linuxDownloadBtn').href = PLATFORMS.linux.url;
+      document.getElementById('linuxSpec').innerText = PLATFORMS.linux.size
+        ? `Ubuntu, Debian, Mint · .deb Setup · ${PLATFORMS.linux.size}`
+        : 'Ubuntu, Debian, Mint · .deb Setup';
+
+      renderHero(activeView === 'all' ? detectedOS : activeView);
+      selectOsView(activeView, false);
+    }
+
+    function parseGitHubReleaseApi(data) {
+      if (!data || !data.tag_name) return null;
+      const version = String(data.tag_name).replace(/^v/i, '');
+      const assets = Array.isArray(data.assets) ? data.assets : [];
+      const winAsset = assets.find(a => a.name.includes('Windows') && a.name.endsWith('.exe'))
+        || assets.find(a => a.name.includes('Windows'));
+      const macAsset = assets.find(a => a.name.includes('macOS') && a.name.endsWith('.dmg'))
+        || assets.find(a => a.name.includes('macOS'));
+      const linuxAsset = assets.find(a => a.name.includes('Linux') && a.name.endsWith('.deb'))
+        || assets.find(a => a.name.includes('Linux'));
+      const androidAsset = assets.find(a => a.name.endsWith('.apk') || a.name.includes('Android'));
+
+      return {
+        version,
+        tagName: data.tag_name,
+        releaseUrl: data.html_url || `https://github.com/${REPO}/releases/latest`,
+        winUrl: winAsset && winAsset.browser_download_url,
+        winSize: formatMB(winAsset && winAsset.size),
+        macUrl: macAsset && macAsset.browser_download_url,
+        macSize: formatMB(macAsset && macAsset.size),
+        linuxUrl: linuxAsset && linuxAsset.browser_download_url,
+        linuxSize: formatMB(linuxAsset && linuxAsset.size),
+        androidUrl: androidAsset && androidAsset.browser_download_url,
+        androidSize: formatMB(androidAsset && androidAsset.size),
+        hasSizes: Boolean(winAsset || macAsset || linuxAsset || androidAsset)
+      };
+    }
+
+    function parseVersionManifest(data) {
+      if (!data || !data.version) return null;
+      const version = String(data.version).replace(/^v/i, '');
+      const tagName = `v${version}`;
+      const inst = data.installers || data.platforms || {};
+      const plat = data.platforms || {};
+      const sizes = data.sizes || {};
+
+      return {
+        version,
+        tagName,
+        releaseUrl: `https://github.com/${REPO}/releases/tag/${tagName}`,
+        winUrl: inst.windows || plat.windows || data.download_url,
+        winSize: formatMB(sizes.windows),
+        macUrl: inst.macos || plat.macos,
+        macSize: formatMB(sizes.macos),
+        linuxUrl: inst.linux || plat.linux,
+        linuxSize: formatMB(sizes.linux),
+        androidUrl: inst.android || plat.android,
+        androidSize: formatMB(sizes.android),
+        hasSizes: Boolean(sizes.windows || sizes.macos || sizes.linux || sizes.android)
+      };
+    }
+
+    function fetchLatestRelease(includeApi) {
+      const ts = Date.now();
+      lastReleaseSyncAt = ts;
+
+      // 1) Same-origin docs/version.json (no API rate limit, includes exact sizes)
+      fetch(`version.json?_=${ts}`, { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => applyReleaseSnapshot(parseVersionManifest(data)))
         .catch(() => {});
-    })();
+
+      // 2) Raw repo version.json (updates as soon as release manifests commit)
+      fetch(`https://raw.githubusercontent.com/${REPO}/main/version.json?_=${ts}`, { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => applyReleaseSnapshot(parseVersionManifest(data)))
+        .catch(() => {});
+
+      // 3) Live GitHub Release API with cache-buster (instant once release uploads)
+      if (includeApi) {
+        fetch(`https://api.github.com/repos/${REPO}/releases/latest?_=${ts}`, { cache: 'no-store' })
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => applyReleaseSnapshot(parseGitHubReleaseApi(data)))
+          .catch(() => {});
+      }
+    }
+
+    fetchLatestRelease(true);
+
+    // Refresh release metadata automatically while tab stays open or regains focus
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchLatestRelease(true);
+      }
+    }, 60000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastReleaseSyncAt > 20000) {
+        fetchLatestRelease(true);
+      }
+    });
 
     // 3. Fetch GitHub Stars dynamically
     (function fetchStars() {
