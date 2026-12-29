@@ -10,6 +10,10 @@
 
 Every time you start the application, it launches into a brand-new, isolated environment with randomized hardware signatures and zero persistent traces on disk.
 
+<p align="center">
+  <img src="assets/branding/bypass-browser-readme-loop.gif" alt="Bypass Browser — 12s Product Highlights" width="840">
+</p>
+
 ---
 
 ## Author & Credits
