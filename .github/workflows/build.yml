@@ -98,7 +98,7 @@ jobs:
             target
           key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.toml', 'src/**') }}
 
-      - name: Run unit tests & compile Windows release
+      - name: Run unit tests & build Windows Setup.exe + portable archive
         shell: pwsh
         env:
           BYPASS_BUILD_VERSION: ${{ needs.prepare-version.outputs.version }}
@@ -111,6 +111,7 @@ jobs:
           Remove-Item $pkg -Recurse -Force -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Path $pkg -Force | Out-Null
           Copy-Item "target\release\BypassBrowser.exe" $pkg
+          if (Test-Path "target\release\WebView2Loader.dll") { Copy-Item "target\release\WebView2Loader.dll" $pkg }
           Copy-Item "startpage" $pkg -Recurse
           New-Item -ItemType Directory -Path "$pkg\extensions" -Force | Out-Null
           if (Test-Path "extensions") { Copy-Item "extensions\*" "$pkg\extensions" -Recurse -Force }
@@ -121,11 +122,29 @@ jobs:
           }
           Compress-Archive -Path "$pkg\*" -DestinationPath "dist\BypassBrowser-Windows-x64.zip" -Force
 
+          $iscc = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles}\Inno Setup 6\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc "/DMyAppVersion=$env:BYPASS_BUILD_VERSION" "packaging\windows\bypass_setup.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($env:WINDOWS_PFX_BASE64) {
+            $pfxPath = "$env:RUNNER_TEMP\codesign.pfx"
+            & .\scripts\sign_windows.ps1 -ExePath "dist\BypassBrowser-Windows-x64-Setup.exe" -PfxPath $pfxPath -PfxPassword $env:WINDOWS_PFX_PASSWORD
+          }
+
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BypassBrowser-Windows-x64
-          path: dist/BypassBrowser-Windows-x64.zip
+          path: |
+            dist/BypassBrowser-Windows-x64-Setup.exe
+            dist/BypassBrowser-Windows-x64.zip
 
   build-macos:
     name: Build macOS Universal (Rust)
@@ -223,11 +242,23 @@ jobs:
           codesign --force --deep --sign - "$APP"
           ditto -c -k --sequesterRsrc --keepParent "$APP" "dist/BypassBrowser-macOS-Universal.zip"
 
+          DMG_SRC=$(mktemp -d)
+          cp -R "$APP" "$DMG_SRC/"
+          ln -s /Applications "$DMG_SRC/Applications"
+          hdiutil create \
+            -volname "Bypass Browser" \
+            -srcfolder "$DMG_SRC" \
+            -ov -format UDZO \
+            "dist/BypassBrowser-macOS-Universal.dmg"
+          rm -rf "$DMG_SRC"
+
       - name: Upload macOS Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BypassBrowser-macOS-Universal
-          path: dist/BypassBrowser-macOS-Universal.zip
+          path: |
+            dist/BypassBrowser-macOS-Universal.dmg
+            dist/BypassBrowser-macOS-Universal.zip
 
   build-linux:
     name: Build Linux x86_64 (Rust)
@@ -260,7 +291,7 @@ jobs:
             target
           key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.toml', 'src/**') }}
 
-      - name: Compile Linux release binary
+      - name: Compile Linux release binary & .deb installer
         env:
           BYPASS_BUILD_VERSION: ${{ needs.prepare-version.outputs.version }}
         run: |
@@ -274,11 +305,55 @@ jobs:
           if [ -d extensions ]; then cp -R extensions/. dist/BypassBrowser/extensions/; fi
           tar -czvf dist/BypassBrowser-Linux-x86_64.tar.gz -C dist BypassBrowser
 
+          DEB_ROOT="dist/deb_pkg"
+          rm -rf "$DEB_ROOT"
+          mkdir -p "$DEB_ROOT/DEBIAN" \
+                   "$DEB_ROOT/opt/bypass-browser/extensions" \
+                   "$DEB_ROOT/usr/bin" \
+                   "$DEB_ROOT/usr/share/applications" \
+                   "$DEB_ROOT/usr/share/icons/hicolor/512x512/apps"
+          cp target/release/BypassBrowser "$DEB_ROOT/opt/bypass-browser/BypassBrowser"
+          chmod 755 "$DEB_ROOT/opt/bypass-browser/BypassBrowser"
+          cp -R startpage "$DEB_ROOT/opt/bypass-browser/startpage"
+          if [ -d extensions ]; then cp -R extensions/. "$DEB_ROOT/opt/bypass-browser/extensions/"; fi
+          ln -s /opt/bypass-browser/BypassBrowser "$DEB_ROOT/usr/bin/bypass-browser"
+          cp assets/app_icon.png "$DEB_ROOT/usr/share/icons/hicolor/512x512/apps/bypass-browser.png"
+
+          cat > "$DEB_ROOT/usr/share/applications/bypass-browser.desktop" <<'DESK'
+          [Desktop Entry]
+          Name=Bypass Browser
+          Comment=Anti-Fingerprint Zero-Footprint Privacy Browser
+          Exec=/opt/bypass-browser/BypassBrowser %U
+          Icon=bypass-browser
+          Terminal=false
+          Type=Application
+          Categories=Network;WebBrowser;
+          StartupNotify=true
+          DESK
+
+          cat > "$DEB_ROOT/DEBIAN/control" <<CTRL
+          Package: bypass-browser
+          Version: ${BYPASS_BUILD_VERSION}
+          Architecture: amd64
+          Section: net
+          Priority: optional
+          Depends: libwebkit2gtk-4.1-0, libgtk-3-0
+          Maintainer: Chirag Chanchal <chiragchanchal2345@gmail.com>
+          Homepage: https://chiragchanchal.github.io/Bypass-Browser/
+          Description: Bypass Browser — Anti-Fingerprint Zero-Footprint Web Browser
+           Ephemeral native Rust web browser with randomized hardware signatures,
+           anti-fingerprinting protection, and automatic GitHub updates.
+          CTRL
+
+          dpkg-deb --root-owner-group --build "$DEB_ROOT" "dist/BypassBrowser-Linux-x86_64.deb"
+
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BypassBrowser-Linux-x86_64
-          path: dist/BypassBrowser-Linux-x86_64.tar.gz
+          path: |
+            dist/BypassBrowser-Linux-x86_64.deb
+            dist/BypassBrowser-Linux-x86_64.tar.gz
 
   build-android:
     name: Build Android APK
@@ -375,8 +450,11 @@ jobs:
         with:
           tag_name: ${{ needs.prepare-version.outputs.tag }}
           files: |
+            release-assets/BypassBrowser-Windows-x64-Setup.exe
             release-assets/BypassBrowser-Windows-x64.zip
+            release-assets/BypassBrowser-macOS-Universal.dmg
             release-assets/BypassBrowser-macOS-Universal.zip
+            release-assets/BypassBrowser-Linux-x86_64.deb
             release-assets/BypassBrowser-Linux-x86_64.tar.gz
             release-assets/BypassBrowser-Android.apk
           generate_release_notes: true
@@ -397,8 +475,14 @@ jobs:
             "app_name": "Bypass Browser",
             "author": "Chirag Chanchal",
             "release_date": "${DATE_UTC}",
-            "release_notes": "Automated Rust desktop (Windows, macOS Universal, Linux) & Android release ${TAG}.",
-            "download_url": "${BASE}/BypassBrowser-Windows-x64.zip",
+            "release_notes": "Automated Rust desktop installers (Windows Setup, macOS DMG, Linux DEB) & Android APK ${TAG}.",
+            "download_url": "${BASE}/BypassBrowser-Windows-x64-Setup.exe",
+            "installers": {
+              "windows": "${BASE}/BypassBrowser-Windows-x64-Setup.exe",
+              "macos": "${BASE}/BypassBrowser-macOS-Universal.dmg",
+              "linux": "${BASE}/BypassBrowser-Linux-x86_64.deb",
+              "android": "${BASE}/BypassBrowser-Android.apk"
+            },
             "platforms": {
               "windows": "${BASE}/BypassBrowser-Windows-x64.zip",
               "macos": "${BASE}/BypassBrowser-macOS-Universal.zip",

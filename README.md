@@ -113,14 +113,14 @@ Bypass Browser includes an integrated, zero-configuration auto-updater synchroni
 
 ## Download & Installation
 
-### Option 1: Pre-built Binaries & Android APK (Cross-Platform)
+### Option 1: Direct Installers (Windows Setup, macOS DMG, Linux DEB & Android APK)
 
-Download the package for your operating system from the [Website](https://chiragchanchal.github.io/Bypass-Browser/#download) or [Releases](https://github.com/chiragchanchal/Bypass-Browser/releases) page:
+Download the installer for your operating system from the [Website](https://chiragchanchal.github.io/Bypass-Browser/#download) or [Releases](https://github.com/chiragchanchal/Bypass-Browser/releases) page — no manual ZIP extraction needed:
 
-- **🪟 Windows (10 / 11 x64 Rust):** Download `BypassBrowser-Windows-x64.zip`, extract, and double-click `BypassBrowser.exe`.
-- **🍏 macOS (Apple Silicon & Intel Universal Rust):** Download `BypassBrowser-macOS-Universal.zip`, extract, and open `BypassBrowser.app`.
-- **🤖 Android (8.0+ APK):** Download `BypassBrowser-Android.apk`, install, and receive in-app GitHub self-updates automatically.
-- **🐧 Linux (Ubuntu, Debian, Fedora x86_64 Rust):** Download `BypassBrowser-Linux-x86_64.tar.gz`, extract, and run `./BypassBrowser`.
+- **🪟 Windows (10 / 11 x64 Setup):** Download & run `BypassBrowser-Windows-x64-Setup.exe` for a clean Start Menu, Desktop shortcut, and uninstaller setup (portable `.zip` also attached in Releases).
+- **🍏 macOS (Apple Silicon & Intel DMG):** Download `BypassBrowser-macOS-Universal.dmg` and drag `BypassBrowser.app` into **Applications**.
+- **🤖 Android (8.0+ APK):** Download `BypassBrowser-Android.apk`, tap to install, and receive in-app GitHub self-updates automatically.
+- **🐧 Linux (Ubuntu / Debian `.deb`):** Download `BypassBrowser-Linux-x86_64.deb` and double-click (or run `sudo apt install ./BypassBrowser-Linux-x86_64.deb`). Portable `.tar.gz` is also included in Releases.
 
 ---
 

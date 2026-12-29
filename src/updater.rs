@@ -42,6 +42,8 @@ pub struct VersionManifest {
     #[serde(default)]
     pub download_url: String,
     #[serde(default)]
+    pub installers: PlatformDownloads,
+    #[serde(default)]
     pub platforms: PlatformDownloads,
 }
 
@@ -93,16 +95,57 @@ fn current_platform_key() -> &'static str {
     }
 }
 
-pub fn select_manifest_url_for(manifest: &VersionManifest, platform: &str) -> String {
-    let specific = match platform {
-        "windows" => &manifest.platforms.windows,
-        "macos" => &manifest.platforms.macos,
-        "linux" => &manifest.platforms.linux,
-        "android" => &manifest.platforms.android,
-        _ => &manifest.download_url,
+fn is_setup_installed() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                return dir.join("unins000.exe").is_file();
+            }
+        }
+        return false;
+    }
+    #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
+    {
+        if let Ok(exe) = std::env::current_exe() {
+            if exe.starts_with("/opt/bypass-browser") && Path::new("/usr/bin/dpkg").is_file() {
+                return true;
+            }
+        }
+        return false;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        false
+    }
+}
+
+pub fn select_manifest_url_for(
+    manifest: &VersionManifest,
+    platform: &str,
+    prefer_setup: bool,
+) -> String {
+    let pick = |pd: &PlatformDownloads| -> String {
+        let s = match platform {
+            "windows" => &pd.windows,
+            "macos" => &pd.macos,
+            "linux" => &pd.linux,
+            "android" => &pd.android,
+            _ => "",
+        };
+        s.trim().to_string()
     };
-    if !specific.trim().is_empty() {
-        specific.trim().to_string()
+
+    if prefer_setup && (platform == "windows" || platform == "linux") {
+        let inst = pick(&manifest.installers);
+        if !inst.is_empty() {
+            return inst;
+        }
+    }
+
+    let specific = pick(&manifest.platforms);
+    if !specific.is_empty() {
+        specific
     } else if platform == "windows" {
         manifest.download_url.trim().to_string()
     } else {
@@ -110,9 +153,13 @@ pub fn select_manifest_url_for(manifest: &VersionManifest, platform: &str) -> St
     }
 }
 
-fn parse_manifest_candidate(bytes: &[u8], platform: &str) -> Option<UpdateInfo> {
+fn parse_manifest_candidate(
+    bytes: &[u8],
+    platform: &str,
+    prefer_setup: bool,
+) -> Option<UpdateInfo> {
     let manifest: VersionManifest = serde_json::from_slice(bytes).ok()?;
-    let url = select_manifest_url_for(&manifest, platform);
+    let url = select_manifest_url_for(&manifest, platform, prefer_setup);
     if url.is_empty() {
         return None;
     }
@@ -123,17 +170,23 @@ fn parse_manifest_candidate(bytes: &[u8], platform: &str) -> Option<UpdateInfo> 
     })
 }
 
-fn asset_matches_platform(asset_name: &str, platform: &str) -> bool {
+fn asset_matches_platform(asset_name: &str, platform: &str, prefer_setup: bool) -> bool {
     let lower = asset_name.to_lowercase();
     match platform {
+        "windows" if prefer_setup => lower.contains("windows") && lower.ends_with(".exe"),
         "windows" => lower.contains("windows") && lower.ends_with(".zip"),
         "macos" => (lower.contains("macos") || lower.contains("darwin")) && lower.ends_with(".zip"),
+        "linux" if prefer_setup => lower.contains("linux") && lower.ends_with(".deb"),
         "linux" => lower.contains("linux") && (lower.ends_with(".tar.gz") || lower.ends_with(".tgz")),
         _ => false,
     }
 }
 
-fn parse_github_release_candidate(bytes: &[u8], platform: &str) -> Option<UpdateInfo> {
+fn parse_github_release_candidate(
+    bytes: &[u8],
+    platform: &str,
+    prefer_setup: bool,
+) -> Option<UpdateInfo> {
     let rel: GitHubRelease = serde_json::from_slice(bytes).ok()?;
     let ver = rel.tag_name.trim().trim_start_matches(['v', 'V']).to_string();
     if ver.is_empty() {
@@ -142,7 +195,16 @@ fn parse_github_release_candidate(bytes: &[u8], platform: &str) -> Option<Update
     let asset = rel
         .assets
         .iter()
-        .find(|a| asset_matches_platform(&a.name, platform) && !a.browser_download_url.is_empty())?;
+        .find(|a| asset_matches_platform(&a.name, platform, prefer_setup) && !a.browser_download_url.is_empty())
+        .or_else(|| {
+            if prefer_setup {
+                rel.assets
+                    .iter()
+                    .find(|a| asset_matches_platform(&a.name, platform, false) && !a.browser_download_url.is_empty())
+            } else {
+                None
+            }
+        })?;
     let notes = if rel.body.trim().is_empty() {
         format!("Automated release v{}", ver)
     } else {
@@ -354,12 +416,13 @@ fn http_get_bytes(url_str: &str) -> Result<Vec<u8>, String> {
 
 pub fn check_for_remote_update() -> Option<UpdateInfo> {
     let platform = current_platform_key();
+    let prefer_setup = is_setup_installed();
     let from_manifest = http_get_bytes(UPDATE_MANIFEST_URL)
         .ok()
-        .and_then(|b| parse_manifest_candidate(&b, platform));
+        .and_then(|b| parse_manifest_candidate(&b, platform, prefer_setup));
     let from_release = http_get_bytes(GITHUB_LATEST_RELEASE_API)
         .ok()
-        .and_then(|b| parse_github_release_candidate(&b, platform));
+        .and_then(|b| parse_github_release_candidate(&b, platform, prefer_setup));
 
     pick_newer_update(APP_VERSION, vec![from_release, from_manifest])
 }
@@ -375,6 +438,17 @@ pub fn stage_remote_update(info: &UpdateInfo) -> Result<PathBuf, String> {
 
     #[cfg(target_os = "windows")]
     {
+        let is_exe = info.download_url.to_ascii_lowercase().ends_with(".exe")
+            || bytes.starts_with(b"MZ");
+        if is_exe {
+            if bytes.len() < 64 * 1024 || !bytes.starts_with(b"MZ") {
+                return Err("Invalid Windows setup executable payload".into());
+            }
+            let setup_path = staging_dir.join("BypassBrowser-Setup.exe");
+            fs::write(&setup_path, &bytes).map_err(|e| format!("Write setup failed: {}", e))?;
+            return Ok(setup_path);
+        }
+
         let mut archive =
             zip::ZipArchive::new(Cursor::new(bytes)).map_err(|e| format!("ZIP error: {}", e))?;
 
@@ -446,6 +520,17 @@ pub fn stage_remote_update(info: &UpdateInfo) -> Result<PathBuf, String> {
 
     #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
     {
+        let is_deb = info.download_url.to_ascii_lowercase().ends_with(".deb")
+            || bytes.starts_with(b"!<arch>\n");
+        if is_deb {
+            if bytes.len() < 32 * 1024 || !bytes.starts_with(b"!<arch>\n") {
+                return Err("Invalid Debian package payload".into());
+            }
+            let deb_path = staging_dir.join("BypassBrowser-Setup.deb");
+            fs::write(&deb_path, &bytes).map_err(|e| format!("Write .deb failed: {}", e))?;
+            return Ok(deb_path);
+        }
+
         let tgz_path = staging_dir.join("update.tar.gz");
         fs::write(&tgz_path, &bytes).map_err(|e| format!("Write failed: {}", e))?;
         let out = Command::new("tar")
@@ -491,13 +576,32 @@ pub fn execute_updater_script(staging_path: &Path, restart: bool) {
         String::new()
     };
 
-    let bat_content = format!(
-        "@echo off\r\nsetlocal\r\nfor /L %%i in (1,1,30) do (\r\n  tasklist /FI \"PID eq {pid}\" /NH | findstr /R /C:\" {pid} \" >nul\r\n  if errorlevel 1 goto apply_copy\r\n  timeout /t 1 /nobreak >nul\r\n)\r\n:apply_copy\r\ntimeout /t 1 /nobreak >nul\r\nfor /L %%r in (1,1,8) do (\r\n  xcopy /E /Y /I \"{src}\\*\" \"{dst}\\\" >nul 2>&1\r\n  if not errorlevel 1 goto copy_done\r\n  timeout /t 1 /nobreak >nul\r\n)\r\n:copy_done\r\nrmdir /s /q \"{src}\" >nul 2>&1\r\n{restart_block}del \"%~f0\" >nul 2>&1\r\n",
-        pid = pid,
-        src = staging_path.display(),
-        dst = exe_dir.display(),
-        restart_block = restart_block
-    );
+    let is_setup_exe = staging_path.is_file()
+        && staging_path
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(|s| s.eq_ignore_ascii_case("exe"))
+            .unwrap_or(false);
+
+    let bat_content = if is_setup_exe {
+        let cleanup_dir = staging_path.parent().unwrap_or(staging_path);
+        format!(
+            "@echo off\r\nsetlocal\r\nfor /L %%i in (1,1,30) do (\r\n  tasklist /FI \"PID eq {pid}\" /NH | findstr /R /C:\" {pid} \" >nul\r\n  if errorlevel 1 goto apply_setup\r\n  timeout /t 1 /nobreak >nul\r\n)\r\n:apply_setup\r\ntimeout /t 1 /nobreak >nul\r\n\"{setup}\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP- /DIR=\"{dst}\"\r\nrmdir /s /q \"{cleanup}\" >nul 2>&1\r\n{restart_block}del \"%~f0\" >nul 2>&1\r\n",
+            pid = pid,
+            setup = staging_path.display(),
+            dst = exe_dir.display(),
+            cleanup = cleanup_dir.display(),
+            restart_block = restart_block
+        )
+    } else {
+        format!(
+            "@echo off\r\nsetlocal\r\nfor /L %%i in (1,1,30) do (\r\n  tasklist /FI \"PID eq {pid}\" /NH | findstr /R /C:\" {pid} \" >nul\r\n  if errorlevel 1 goto apply_copy\r\n  timeout /t 1 /nobreak >nul\r\n)\r\n:apply_copy\r\ntimeout /t 1 /nobreak >nul\r\nfor /L %%r in (1,1,8) do (\r\n  xcopy /E /Y /I \"{src}\\*\" \"{dst}\\\" >nul 2>&1\r\n  if not errorlevel 1 goto copy_done\r\n  timeout /t 1 /nobreak >nul\r\n)\r\n:copy_done\r\nrmdir /s /q \"{src}\" >nul 2>&1\r\n{restart_block}del \"%~f0\" >nul 2>&1\r\n",
+            pid = pid,
+            src = staging_path.display(),
+            dst = exe_dir.display(),
+            restart_block = restart_block
+        )
+    };
 
     if fs::write(&bat_path, bat_content).is_ok() {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -577,14 +681,32 @@ pub fn execute_updater_script(staging_path: &Path, restart: bool) {
         String::new()
     };
 
-    let script = format!(
-        "#!/bin/sh\nwhile kill -0 {pid} 2>/dev/null; do sleep 0.5; done\nsleep 0.5\ncp -Rf \"{src}/.\" \"{dst_dir}/\"\nchmod +x \"{dst_exe}\"\nrm -rf \"{src}\"\n{relaunch}rm -f \"$0\"\n",
-        pid = pid,
-        src = staging_path.display(),
-        dst_dir = exe_dir.display(),
-        dst_exe = exe_path.display(),
-        relaunch = relaunch
-    );
+    let is_deb = staging_path.is_file()
+        && staging_path
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(|s| s.eq_ignore_ascii_case("deb"))
+            .unwrap_or(false);
+
+    let script = if is_deb {
+        let cleanup_dir = staging_path.parent().unwrap_or(staging_path);
+        format!(
+            "#!/bin/sh\nwhile kill -0 {pid} 2>/dev/null; do sleep 0.5; done\nsleep 0.5\nif command -v pkexec >/dev/null 2>&1; then\n  pkexec dpkg -i \"{deb}\" >/dev/null 2>&1 || true\nelse\n  xdg-open \"{deb}\" >/dev/null 2>&1 || true\nfi\nrm -rf \"{cleanup}\"\n{relaunch}rm -f \"$0\"\n",
+            pid = pid,
+            deb = staging_path.display(),
+            cleanup = cleanup_dir.display(),
+            relaunch = relaunch
+        )
+    } else {
+        format!(
+            "#!/bin/sh\nwhile kill -0 {pid} 2>/dev/null; do sleep 0.5; done\nsleep 0.5\ncp -Rf \"{src}/.\" \"{dst_dir}/\"\nchmod +x \"{dst_exe}\"\nrm -rf \"{src}\"\n{relaunch}rm -f \"$0\"\n",
+            pid = pid,
+            src = staging_path.display(),
+            dst_dir = exe_dir.display(),
+            dst_exe = exe_path.display(),
+            relaunch = relaunch
+        )
+    };
 
     if fs::write(&sh_path, script).is_ok() {
         let _ = Command::new("nohup")
@@ -612,7 +734,13 @@ mod tests {
         let json = br#"{
           "version": "2.0.5",
           "release_notes": "macOS + Windows sync",
-          "download_url": "https://example.com/win.zip",
+          "download_url": "https://example.com/BypassBrowser-Windows-x64-Setup.exe",
+          "installers": {
+            "windows": "https://example.com/BypassBrowser-Windows-x64-Setup.exe",
+            "macos": "https://example.com/BypassBrowser-macOS-Universal.dmg",
+            "linux": "https://example.com/BypassBrowser-Linux-x86_64.deb",
+            "android": "https://example.com/BypassBrowser-Android.apk"
+          },
           "platforms": {
             "windows": "https://example.com/BypassBrowser-Windows-x64.zip",
             "macos": "https://example.com/BypassBrowser-macOS-Universal.zip",
@@ -621,10 +749,12 @@ mod tests {
           }
         }"#;
 
-        let win = parse_manifest_candidate(json, "windows").unwrap();
-        let mac = parse_manifest_candidate(json, "macos").unwrap();
-        let lin = parse_manifest_candidate(json, "linux").unwrap();
-        assert!(win.download_url.ends_with("BypassBrowser-Windows-x64.zip"));
+        let win_zip = parse_manifest_candidate(json, "windows", false).unwrap();
+        let win_setup = parse_manifest_candidate(json, "windows", true).unwrap();
+        let mac = parse_manifest_candidate(json, "macos", false).unwrap();
+        let lin = parse_manifest_candidate(json, "linux", false).unwrap();
+        assert!(win_zip.download_url.ends_with("BypassBrowser-Windows-x64.zip"));
+        assert!(win_setup.download_url.ends_with("BypassBrowser-Windows-x64-Setup.exe"));
         assert!(mac.download_url.ends_with("BypassBrowser-macOS-Universal.zip"));
         assert!(lin.download_url.ends_with("BypassBrowser-Linux-x86_64.tar.gz"));
     }
@@ -635,6 +765,7 @@ mod tests {
           "tag_name": "v2.0.4",
           "body": "Latest CI build",
           "assets": [
+            {"name": "BypassBrowser-Windows-x64-Setup.exe", "browser_download_url": "https://gh.example/win-setup.exe"},
             {"name": "BypassBrowser-Windows-x64.zip", "browser_download_url": "https://gh.example/win.zip"},
             {"name": "BypassBrowser-macOS-Universal.zip", "browser_download_url": "https://gh.example/mac.zip"}
           ]
@@ -646,11 +777,13 @@ mod tests {
           }
         }"#;
 
-        let rel = parse_github_release_candidate(api_json, "macos");
-        let man = parse_manifest_candidate(stale_manifest, "macos");
+        let rel = parse_github_release_candidate(api_json, "macos", false);
+        let man = parse_manifest_candidate(stale_manifest, "macos", false);
         let chosen = pick_newer_update("2.0.0", vec![rel, man]).unwrap();
         assert_eq!(chosen.remote_version, "2.0.4");
         assert_eq!(chosen.download_url, "https://gh.example/mac.zip");
-        assert!(pick_newer_update("2.0.4", vec![parse_github_release_candidate(api_json, "macos")]).is_none());
+        let win_setup = parse_github_release_candidate(api_json, "windows", true).unwrap();
+        assert_eq!(win_setup.download_url, "https://gh.example/win-setup.exe");
+        assert!(pick_newer_update("2.0.4", vec![parse_github_release_candidate(api_json, "macos", false)]).is_none());
     }
 }

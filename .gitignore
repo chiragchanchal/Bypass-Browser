@@ -17,8 +17,14 @@ __pycache__/
 build/
 *.spec
 
-# Intermediate compiled folder (portable release zip is tracked)
+# Intermediate compiled & installer build outputs (GitHub Releases hosts binaries)
 dist/BypassBrowser/
+dist/deb_pkg/
+dist/*.exe
+dist/*.dmg
+dist/*.deb
+dist/*.tar.gz
+dist/*.apk
 
 # Local environment / temporary files
 *.tmp
