@@ -179,6 +179,32 @@ fn pick_newer_update(
 
 #[cfg(target_os = "windows")]
 fn http_get_bytes(url_str: &str) -> Result<Vec<u8>, String> {
+    use std::os::windows::process::CommandExt;
+
+    // Prefer built-in Windows 10/11 curl.exe (fast Happy Eyeballs & TLS 1.3),
+    // falling back to native WinHTTP for proxy environments without curl.
+    let sys_curl = std::env::var_os("SystemRoot")
+        .map(|r| PathBuf::from(r).join("System32").join("curl.exe"))
+        .filter(|p| p.is_file())
+        .unwrap_or_else(|| PathBuf::from("curl.exe"));
+
+    let ua = format!("BypassBrowser/{} ({})", APP_VERSION, APP_AUTHOR);
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    if let Ok(out) = Command::new(sys_curl)
+        .args(["-fsSL", "--max-time", "30", "-A", &ua, url_str])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+    {
+        if out.status.success() && !out.stdout.is_empty() {
+            return Ok(out.stdout);
+        }
+    }
+
+    http_get_bytes_winhttp(url_str)
+}
+
+#[cfg(target_os = "windows")]
+fn http_get_bytes_winhttp(url_str: &str) -> Result<Vec<u8>, String> {
     use windows::core::{PCWSTR, PWSTR};
     use windows::Win32::Networking::WinHttp::*;
 
@@ -231,7 +257,7 @@ fn http_get_bytes(url_str: &str) -> Result<Vec<u8>, String> {
         let ua = to_wide(&format!("BypassBrowser/{} ({})", APP_VERSION, APP_AUTHOR));
         let h_session = WinHttpOpen(
             PCWSTR(ua.as_ptr()),
-            WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
+            WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
             PCWSTR::null(),
             PCWSTR::null(),
             0,
@@ -241,7 +267,7 @@ fn http_get_bytes(url_str: &str) -> Result<Vec<u8>, String> {
         }
         let _g_session = HandleGuard(h_session);
 
-        let _ = WinHttpSetTimeouts(h_session, 6000, 6000, 10000, 30000);
+        let _ = WinHttpSetTimeouts(h_session, 10000, 25000, 15000, 60000);
 
         let h_connect = WinHttpConnect(h_session, PCWSTR(host.as_ptr()), uc.nPort, 0);
         if h_connect.is_null() {
