@@ -1,21 +1,27 @@
 {
-  "version": "2.0.4",
-  "android_version_code": 20004,
+  "version": "2.0.5",
+  "android_version_code": 20005,
   "app_name": "Bypass Browser",
   "author": "Chirag Chanchal",
   "release_date": "2026-12-29",
-  "release_notes": "Automated Rust desktop installers (Windows Setup, macOS DMG, Linux DEB) & Android APK v2.0.4.",
-  "download_url": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.4/BypassBrowser-Windows-x64-Setup.exe",
+  "release_notes": "Automated Rust desktop installers (Windows Setup, macOS DMG, Linux DEB) & Android APK v2.0.5.",
+  "download_url": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.5/BypassBrowser-Windows-x64-Setup.exe",
   "installers": {
-    "windows": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.4/BypassBrowser-Windows-x64-Setup.exe",
-    "macos": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.4/BypassBrowser-macOS-Universal.dmg",
-    "linux": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.4/BypassBrowser-Linux-x86_64.deb",
-    "android": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.4/BypassBrowser-Android.apk"
+    "windows": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.5/BypassBrowser-Windows-x64-Setup.exe",
+    "macos": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.5/BypassBrowser-macOS-Universal.dmg",
+    "linux": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.5/BypassBrowser-Linux-x86_64.deb",
+    "android": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.5/BypassBrowser-Android.apk"
   },
   "platforms": {
-    "windows": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.4/BypassBrowser-Windows-x64.zip",
-    "macos": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.4/BypassBrowser-macOS-Universal.zip",
-    "linux": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.4/BypassBrowser-Linux-x86_64.tar.gz",
-    "android": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.4/BypassBrowser-Android.apk"
+    "windows": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.5/BypassBrowser-Windows-x64.zip",
+    "macos": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.5/BypassBrowser-macOS-Universal.zip",
+    "linux": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.5/BypassBrowser-Linux-x86_64.tar.gz",
+    "android": "https://github.com/chiragchanchal/Bypass-Browser/releases/download/v2.0.5/BypassBrowser-Android.apk"
+  },
+  "sizes": {
+    "windows": 2731879,
+    "macos": 2787473,
+    "linux": 778978,
+    "android": 1883186
   }
 }
