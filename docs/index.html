@@ -17,13 +17,15 @@
   <meta property="og:title" content="Bypass Browser — Zero-Trace Privacy Browser for Desktop &amp; Android">
   <meta property="og:description" content="Native Rust for Windows, macOS &amp; Linux plus Android APK. Ephemeral RAM isolation, hardware fingerprint randomization, and automatic updates.">
   <meta property="og:url" content="https://chiragchanchal.github.io/Bypass-Browser/">
-  <meta property="og:image" content="https://chiragchanchal.github.io/Bypass-Browser/assets/screenshots/extension_mode.png">
+  <meta property="og:image" content="https://chiragchanchal.github.io/Bypass-Browser/assets/branding/logo_primary_dark.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Bypass Browser — Anti-Fingerprint &amp; Zero-Footprint Browser">
   <meta name="twitter:description" content="Native Rust desktop (Windows, macOS Universal, Linux) &amp; Android app with ephemeral RAM sandboxing and Extension Mode.">
-  <meta name="twitter:image" content="https://chiragchanchal.github.io/Bypass-Browser/assets/screenshots/extension_mode.png">
+  <meta name="twitter:image" content="https://chiragchanchal.github.io/Bypass-Browser/assets/branding/logo_primary_dark.png">
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230b0f19'/><path d='M32 8L52 16V30C52 43 43.5 53 32 57C20.5 53 12 43 12 30V16L32 8Z' fill='%23162447' stroke='%233b82f6' stroke-width='3'/><path d='M23 32L29.5 38.5L42 25' fill='none' stroke='%2310b981' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/branding/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/branding/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/branding/apple-touch-icon.png">
 
   <style>
     :root {
@@ -117,30 +119,16 @@
     .nav__brand {
       display: flex;
       align-items: center;
-      gap: 11px;
       text-decoration: none;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 1.12rem;
-      letter-spacing: -0.02em;
       white-space: nowrap;
     }
 
-    .nav__logo-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: linear-gradient(145deg, #162447, #0d1424);
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 20px var(--accent-glow);
-    }
-
-    .nav__logo-badge svg {
-      width: 20px;
-      height: 20px;
+    .nav__logo-img {
+      height: 36px;
+      width: auto;
+      display: block;
+      border-radius: 7px;
+      object-fit: contain;
     }
 
     .nav__links {
@@ -1166,14 +1154,8 @@
   <!-- Navigation -->
   <header class="nav">
     <div class="nav__inner">
-      <a class="nav__brand" href="#top">
-        <div class="nav__logo-badge">
-          <svg viewBox="0 0 64 64">
-            <path d="M32 8L52 16V30C52 43 43.5 53 32 57C20.5 53 12 43 12 30V16L32 8Z" fill="#162447" stroke="#60a5fa" stroke-width="3.5"/>
-            <path d="M23 32L29.5 38.5L42 25" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <span>Bypass Browser</span>
+      <a class="nav__brand" href="#top" aria-label="Bypass Browser Home">
+        <img src="assets/branding/logo_horizontal_dark.png" alt="Bypass Browser" class="nav__logo-img" />
       </a>
 
       <nav class="nav__links">
@@ -1549,6 +1531,7 @@
   <!-- Footer -->
   <footer class="footer">
     <div class="footer__inner">
+      <img src="assets/branding/logo_horizontal_dark.png" alt="Bypass Browser" style="height: 36px; width: auto; border-radius: 7px; margin-bottom: 4px;" />
       <div class="footer__credits">
         <strong>Bypass Browser</strong> &bull; Created &amp; Maintained by <strong>Chirag Chanchal</strong> (<a href="mailto:chiragchanchal2345@gmail.com" style="color: #60a5fa; text-decoration: none;">chiragchanchal2345@gmail.com</a>)
       </div>

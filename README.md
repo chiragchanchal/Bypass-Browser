@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/branding/logo_primary_dark.png" alt="Bypass Browser — Browse Freely. Leave Nothing Behind." width="640">
+</p>
+
 # Bypass Browser
 
 🌐 **Official Website:** [https://chiragchanchal.github.io/Bypass-Browser/](https://chiragchanchal.github.io/Bypass-Browser/)

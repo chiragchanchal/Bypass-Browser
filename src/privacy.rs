@@ -25,6 +25,7 @@ pub const APP_LICENSE: &str = "MIT License";
 pub const REPO_URL: &str = "https://github.com/chiragchanchal/Bypass-Browser";
 
 pub const STARTPAGE_HTML: &str = include_str!("../startpage/index.html");
+pub const STARTPAGE_LOGO_PNG: &[u8] = include_bytes!("../startpage/logo_primary_dark.png");
 
 const TEMP_DIR_PREFIX: &str = "bypass_browser_";
 
@@ -311,6 +312,7 @@ impl SessionSandbox {
         } else {
             let bundled_dir = session_dir.join("startpage");
             let _ = fs::create_dir_all(&bundled_dir);
+            let _ = fs::write(bundled_dir.join("logo_primary_dark.png"), STARTPAGE_LOGO_PNG);
             let bundled = bundled_dir.join("index.html");
             let _ = fs::write(&bundled, STARTPAGE_HTML.as_bytes());
             bundled
